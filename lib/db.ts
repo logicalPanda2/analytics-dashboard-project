@@ -25,7 +25,7 @@ export async function fetchCountFromTables(...tables: string[]) {
             counts[table] = count;
         }
 
-        return counts;
+        return Object.entries(counts);
     } finally {
         connection.end();
     }
