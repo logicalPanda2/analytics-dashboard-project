@@ -13,6 +13,7 @@ const connection = await mysql.createConnection({
 });
 const userCount = 20;
 const websiteCount = 12;
+const maxExtraUsersPerWebsite = 3;
 
 console.log(`Successfully connected to DB ${process.env.DB_NAME}`);
 
@@ -46,7 +47,32 @@ for(let i = 1; i <= websiteCount; i++) {
     );
 }
 
-// add random user website insertion pair here
+for(let i = 1; i <= websiteCount; i++) {
+    const extraUsers = Math.ceil(Math.random() * maxExtraUsersPerWebsite);
+    
+    let added = 0;
+
+    while(added < extraUsers) {
+        const targetUserId = Math.ceil(Math.random() * userCount);
+
+        const [log] = await connection.query(
+            `
+            INSERT IGNORE INTO user_websites (user_id, website_id)
+            VALUES (?, ?);
+            `,
+            [targetUserId, i]
+        );
+
+        if(
+            typeof log === "object" &&
+            log !== null &&
+            "affectedRows" in log &&
+            log.affectedRows === 1
+        ) {
+            added++;
+        }
+    }
+}
 
 connection.end();
 
