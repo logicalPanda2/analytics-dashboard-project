@@ -48,7 +48,7 @@ for(let i = 1; i <= websiteCount; i++) {
 }
 
 for(let i = 1; i <= websiteCount; i++) {
-    const extraUsers = Math.ceil(Math.random() * maxExtraUsersPerWebsite);
+    const extraUsers = Math.floor(Math.random() * (maxExtraUsersPerWebsite + 1));
     
     let added = 0;
 
