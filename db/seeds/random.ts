@@ -116,7 +116,7 @@ for (let i = 1; i <= websiteCount; i++) {
         INSERT INTO user_websites (user_id, website_id)
         VALUES (?, ?);
         `,
-		[targetUserId, i],
+		[i === 1 ? i : targetUserId, i],
 	);
 }
 
