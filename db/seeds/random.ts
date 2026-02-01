@@ -5,6 +5,14 @@ dotenv.config();
 
 // NOTE: run only in development and on a database with clean tables with no existing rows.
 
+function generateRandomMembershipType() {
+    const rand = Math.random();
+
+    if(rand > 0.9) return "PREMIUM";
+    if(rand > 0.6 && rand < 0.9) return "PAID";
+    if(rand < 0.6) return "FREE";
+}
+
 const connection = await mysql.createConnection({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
@@ -45,10 +53,10 @@ for(let i = 1; i <= userCount; i++) {
     
     await connection.query(
         `
-        INSERT INTO users (id, name, email, created_at)
-        VALUES (?, ?, ?, ?); 
+        INSERT INTO users (id, name, email, membership_type, created_at)
+        VALUES (?, ?, ?, ?, ?); 
         `,
-        [i, `user${i}`, `user${i}@email.com`, i === 1 ? FIRST_USER_TIMESTAMP : timestamp]
+        [i, `user${i}`, `user${i}@email.com`, generateRandomMembershipType(), i === 1 ? FIRST_USER_TIMESTAMP : timestamp]
     );
 }
 
