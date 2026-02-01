@@ -16,6 +16,20 @@ const websiteCount = 25;
 const maxExtraUsersPerWebsite = 3;
 const UNIX_START_DATE = new Date("2025-10-01T00:00:00Z").getTime() / 1000;
 const UNIX_END_DATE = new Date("2026-01-01T00:00:00Z").getTime() / 1000;
+const FIRST_USER_TIMESTAMP = 
+new Date((UNIX_START_DATE + (60 * 60 * 24)) * 1000)
+.toISOString().split("").map(
+    char => char === "Z" || char === "T"
+    ? " "
+    : char
+).join("");
+const FIRST_WEBSITE_TIMESTAMP = 
+new Date((UNIX_START_DATE + (60 * 60 * 24 * 4)) * 1000)
+.toISOString().split("").map(
+    char => char === "Z" || char === "T"
+    ? " "
+    : char
+).join("");
 
 console.log(`Successfully connected to DB ${process.env.DB_NAME}`);
 
@@ -34,7 +48,7 @@ for(let i = 1; i <= userCount; i++) {
         INSERT INTO users (id, name, email, created_at)
         VALUES (?, ?, ?, ?); 
         `,
-        [i, `user${i}`, `user${i}@email.com`, timestamp]
+        [i, `user${i}`, `user${i}@email.com`, i === 1 ? FIRST_USER_TIMESTAMP : timestamp]
     );
 }
 
@@ -53,7 +67,7 @@ for(let i = 1; i <= websiteCount; i++) {
         INSERT INTO websites (id, created_at)
         VALUES (?, ?);
         `,
-        [i, timestamp]
+        [i, i === 1 ? FIRST_WEBSITE_TIMESTAMP : timestamp]
     );
 
     const targetUserId = Math.ceil(Math.random() * userCount);
