@@ -14,8 +14,8 @@ function generateRandomMembershipType() {
 }
 
 function getMembershipStartDateFromCreationTimestamp(timestamp: number) {
-    const maxDelay = 60 * 60 * 24 * 75; 
-    const delay = Math.floor(Math.random() * (maxDelay + 1));
+    const seventyFiveDaysInSeconds = 60 * 60 * 24 * 75;
+    const delay = Math.floor(Math.random() * (seventyFiveDaysInSeconds + 1));
     const startDate = new Date((timestamp + delay) * 1000);
     const ISOString = startDate.toISOString();
     const startTimestamp = ISOString.split("").map(
@@ -27,6 +27,22 @@ function getMembershipStartDateFromCreationTimestamp(timestamp: number) {
     return startTimestamp;
 }
 
+function convertToMilliseconds(seconds: number) {
+    return seconds * 1000;
+}
+
+function convertToSeconds(milliseconds: number) {
+    return milliseconds / 1000;
+}
+
+function getMySQLDateFormatFromJSDate(date: Date) {
+    return date.toISOString().split("").map(
+        char => char === "Z" || char === "T"
+        ? " "
+        : char
+    ).join("");
+}
+
 const connection = await mysql.createConnection({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
@@ -36,34 +52,15 @@ const connection = await mysql.createConnection({
 const userCount = 100;
 const websiteCount = 25;
 const maxExtraUsersPerWebsite = 3;
-const UNIX_START_DATE = new Date("2025-10-01T00:00:00Z").getTime() / 1000;
-const UNIX_END_DATE = new Date("2026-01-01T00:00:00Z").getTime() / 1000;
-const FIRST_USER_TIMESTAMP = 
-new Date(UNIX_START_DATE * 1000)
-.toISOString().split("").map(
-    char => char === "Z" || char === "T"
-    ? " "
-    : char
-).join("");
-const FIRST_WEBSITE_TIMESTAMP = 
-new Date(UNIX_START_DATE * 1000)
-.toISOString().split("").map(
-    char => char === "Z" || char === "T"
-    ? " "
-    : char
-).join("");
+const UNIX_START_TIMESTAMP = convertToSeconds(new Date("2025-10-01T00:00:00Z").getTime());
+const UNIX_END_TIMESTAMP = convertToSeconds(new Date("2026-01-01T00:00:00Z").getTime());
+const FIRST_CREATION_DATE = getMySQLDateFormatFromJSDate(new Date(convertToMilliseconds(UNIX_START_TIMESTAMP)));
 
 console.log(`Successfully connected to DB ${process.env.DB_NAME}`);
 
 for(let i = 1; i <= userCount; i++) {
-    const randomUnixTimeStamp = Math.floor(Math.random() * (UNIX_END_DATE - UNIX_START_DATE + 1)) + UNIX_START_DATE;
-    const date = new Date(randomUnixTimeStamp * 1000);
-    const ISOString = date.toISOString();
-    const timestamp = ISOString.split("").map(
-        char => char === "T" || char === "Z"
-        ? " "
-        : char
-    ).join("");
+    const randomUnixTimeStamp = Math.floor(Math.random() * (UNIX_END_TIMESTAMP - UNIX_START_TIMESTAMP + 1)) + UNIX_START_TIMESTAMP;
+    const mySqlDate = getMySQLDateFormatFromJSDate(new Date(convertToMilliseconds(randomUnixTimeStamp)));
     const membershipType = generateRandomMembershipType();
     const membershipStartDate = membershipType !== "FREE" ? getMembershipStartDateFromCreationTimestamp(randomUnixTimeStamp) : null;
     
@@ -78,26 +75,20 @@ for(let i = 1; i <= userCount; i++) {
             `user${i}@email.com`, 
             membershipType, 
             membershipStartDate, 
-            i === 1 ? FIRST_USER_TIMESTAMP : timestamp]
+            i === 1 ? FIRST_CREATION_DATE : mySqlDate]
     );
 }
 
 for(let i = 1; i <= websiteCount; i++) {
-    const randomUnixTimeStamp = Math.floor(Math.random() * (UNIX_END_DATE - UNIX_START_DATE + 1)) + UNIX_START_DATE;
-    const date = new Date(randomUnixTimeStamp * 1000);
-    const ISOString = date.toISOString();
-    const timestamp = ISOString.split("").map(
-        char => char === "T" || char === "Z"
-        ? " "
-        : char
-    ).join("");
+    const randomUnixTimeStamp = Math.floor(Math.random() * (UNIX_END_TIMESTAMP - UNIX_START_TIMESTAMP + 1)) + UNIX_START_TIMESTAMP;
+    const mySqlDate = getMySQLDateFormatFromJSDate(new Date(convertToMilliseconds(randomUnixTimeStamp)));
 
     await connection.query(
         `
         INSERT INTO websites (id, created_at)
         VALUES (?, ?);
         `,
-        [i, i === 1 ? FIRST_WEBSITE_TIMESTAMP : timestamp]
+        [i, i === 1 ? FIRST_CREATION_DATE : mySqlDate]
     );
 
     const targetUserId = Math.ceil(Math.random() * userCount);
