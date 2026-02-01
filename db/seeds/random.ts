@@ -39,14 +39,14 @@ const maxExtraUsersPerWebsite = 3;
 const UNIX_START_DATE = new Date("2025-10-01T00:00:00Z").getTime() / 1000;
 const UNIX_END_DATE = new Date("2026-01-01T00:00:00Z").getTime() / 1000;
 const FIRST_USER_TIMESTAMP = 
-new Date((UNIX_START_DATE + (60 * 60 * 24)) * 1000)
+new Date(UNIX_START_DATE * 1000)
 .toISOString().split("").map(
     char => char === "Z" || char === "T"
     ? " "
     : char
 ).join("");
 const FIRST_WEBSITE_TIMESTAMP = 
-new Date((UNIX_START_DATE + (60 * 60 * 24 * 4)) * 1000)
+new Date(UNIX_START_DATE * 1000)
 .toISOString().split("").map(
     char => char === "Z" || char === "T"
     ? " "
