@@ -11,29 +11,49 @@ const connection = await mysql.createConnection({
     database: process.env.DB_NAME,
     password: process.env.DB_PASSWORD,
 });
-const userCount = 20;
-const websiteCount = 12;
+const userCount = 100;
+const websiteCount = 25;
 const maxExtraUsersPerWebsite = 3;
+const UNIX_START_DATE = new Date("2025-10-01T00:00:00Z").getTime() / 1000;
+const UNIX_END_DATE = new Date("2026-01-01T00:00:00Z").getTime() / 1000;
 
 console.log(`Successfully connected to DB ${process.env.DB_NAME}`);
 
 for(let i = 1; i <= userCount; i++) {
+    const randomUnixTimeStamp = Math.floor(Math.random() * (UNIX_END_DATE - UNIX_START_DATE + 1)) + UNIX_START_DATE;
+    const date = new Date(randomUnixTimeStamp * 1000);
+    const ISOString = date.toISOString();
+    const timestamp = ISOString.split("").map(
+        char => char === "T" || char === "Z"
+        ? " "
+        : char
+    ).join("");
+    
     await connection.query(
         `
-        INSERT INTO users (id, name, email)
-        VALUES (?, ?, ?); 
+        INSERT INTO users (id, name, email, created_at)
+        VALUES (?, ?, ?, ?); 
         `,
-        [i, `user${i}`, `user${i}@email.com`]
+        [i, `user${i}`, `user${i}@email.com`, timestamp]
     );
 }
 
 for(let i = 1; i <= websiteCount; i++) {
+    const randomUnixTimeStamp = Math.floor(Math.random() * (UNIX_END_DATE - UNIX_START_DATE + 1)) + UNIX_START_DATE;
+    const date = new Date(randomUnixTimeStamp * 1000);
+    const ISOString = date.toISOString();
+    const timestamp = ISOString.split("").map(
+        char => char === "T" || char === "Z"
+        ? " "
+        : char
+    ).join("");
+
     await connection.query(
         `
-        INSERT INTO websites (id)
-        VALUES (?);
+        INSERT INTO websites (id, created_at)
+        VALUES (?, ?);
         `,
-        [i]
+        [i, timestamp]
     );
 
     const targetUserId = Math.ceil(Math.random() * userCount);
