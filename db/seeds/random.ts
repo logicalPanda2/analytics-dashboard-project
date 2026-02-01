@@ -120,6 +120,20 @@ for (let i = 1; i <= websiteCount; i++) {
 	);
 }
 
+for(let i = 1; i <= userCount; i++) {
+    const [rows] = await connection.query(
+        `SELECT COUNT(*) AS publishedSites FROM user_websites WHERE user_id = ? AND user_role = "PUBLISHER";`,
+        [i]
+    );
+
+    const [{ publishedSites }] = rows as { publishedSites: number }[];
+
+    if(publishedSites > 0) await connection.query(
+        `UPDATE users SET published_sites = ? WHERE id = ?;`,
+        [publishedSites, i]
+    );
+}
+
 for (let i = 1; i <= websiteCount; i++) {
 	const extraUsers = Math.floor(
 		Math.random() * (maxExtraUsersPerWebsite + 1),
