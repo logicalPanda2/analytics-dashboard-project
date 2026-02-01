@@ -13,6 +13,20 @@ function generateRandomMembershipType() {
     if(rand < 0.6) return "FREE";
 }
 
+function getMembershipStartDateFromCreationTimestamp(timestamp: number) {
+    const maxDelay = 60 * 60 * 24 * 75; 
+    const delay = Math.floor(Math.random() * (maxDelay + 1));
+    const startDate = new Date((timestamp + delay) * 1000);
+    const ISOString = startDate.toISOString();
+    const startTimestamp = ISOString.split("").map(
+        char => char === "Z" || char === "T"
+        ? " "
+        : char
+    ).join("");
+
+    return startTimestamp;
+}
+
 const connection = await mysql.createConnection({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
@@ -50,13 +64,21 @@ for(let i = 1; i <= userCount; i++) {
         ? " "
         : char
     ).join("");
+    const membershipType = generateRandomMembershipType();
+    const membershipStartDate = membershipType !== "FREE" ? getMembershipStartDateFromCreationTimestamp(randomUnixTimeStamp) : null;
     
     await connection.query(
         `
-        INSERT INTO users (id, name, email, membership_type, created_at)
-        VALUES (?, ?, ?, ?, ?); 
+        INSERT INTO users (id, name, email, membership_type, paid_membership_start_date, created_at)
+        VALUES (?, ?, ?, ?, ?, ?); 
         `,
-        [i, `user${i}`, `user${i}@email.com`, generateRandomMembershipType(), i === 1 ? FIRST_USER_TIMESTAMP : timestamp]
+        [
+            i, 
+            `user${i}`, 
+            `user${i}@email.com`, 
+            membershipType, 
+            membershipStartDate, 
+            i === 1 ? FIRST_USER_TIMESTAMP : timestamp]
     );
 }
 
