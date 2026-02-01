@@ -6,127 +6,147 @@ dotenv.config();
 // NOTE: run only in development and on a database with clean tables with no existing rows.
 
 function generateRandomMembershipType() {
-    const rand = Math.random();
+	const rand = Math.random();
 
-    if(rand > 0.9) return "PREMIUM";
-    if(rand > 0.6 && rand < 0.9) return "PAID";
-    if(rand < 0.6) return "FREE";
+	if (rand > 0.9) return "PREMIUM";
+	if (rand > 0.6 && rand < 0.9) return "PAID";
+	if (rand < 0.6) return "FREE";
 }
 
 function getMembershipStartDateFromCreationTimestamp(timestamp: number) {
-    const seventyFiveDaysInSeconds = 60 * 60 * 24 * 75;
-    const delay = Math.floor(Math.random() * (seventyFiveDaysInSeconds + 1));
-    const startDate = new Date((timestamp + delay) * 1000);
-    const ISOString = startDate.toISOString();
-    const startTimestamp = ISOString.split("").map(
-        char => char === "Z" || char === "T"
-        ? " "
-        : char
-    ).join("");
+	const seventyFiveDaysInSeconds = 60 * 60 * 24 * 75;
+	const delay = Math.floor(Math.random() * (seventyFiveDaysInSeconds + 1));
+	const startDate = new Date((timestamp + delay) * 1000);
+	const ISOString = startDate.toISOString();
+	const startTimestamp = ISOString.split("")
+		.map((char) => (char === "Z" || char === "T" ? " " : char))
+		.join("");
 
-    return startTimestamp;
+	return startTimestamp;
 }
 
 function convertToMilliseconds(seconds: number) {
-    return seconds * 1000;
+	return seconds * 1000;
 }
 
 function convertToSeconds(milliseconds: number) {
-    return milliseconds / 1000;
+	return milliseconds / 1000;
 }
 
 function getMySQLDateFormatFromJSDate(date: Date) {
-    return date.toISOString().split("").map(
-        char => char === "Z" || char === "T"
-        ? " "
-        : char
-    ).join("");
+	return date
+		.toISOString()
+		.split("")
+		.map((char) => (char === "Z" || char === "T" ? " " : char))
+		.join("");
 }
 
 const connection = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
+	host: process.env.DB_HOST,
+	user: process.env.DB_USER,
+	database: process.env.DB_NAME,
+	password: process.env.DB_PASSWORD,
 });
 const userCount = 100;
 const websiteCount = 25;
 const maxExtraUsersPerWebsite = 3;
-const UNIX_START_TIMESTAMP = convertToSeconds(new Date("2025-10-01T00:00:00Z").getTime());
-const UNIX_END_TIMESTAMP = convertToSeconds(new Date("2026-01-01T00:00:00Z").getTime());
-const FIRST_CREATION_DATE = getMySQLDateFormatFromJSDate(new Date(convertToMilliseconds(UNIX_START_TIMESTAMP)));
+const UNIX_START_TIMESTAMP = convertToSeconds(
+	new Date("2025-10-01T00:00:00Z").getTime(),
+);
+const UNIX_END_TIMESTAMP = convertToSeconds(
+	new Date("2026-01-01T00:00:00Z").getTime(),
+);
+const FIRST_CREATION_DATE = getMySQLDateFormatFromJSDate(
+	new Date(convertToMilliseconds(UNIX_START_TIMESTAMP)),
+);
 
 console.log(`Successfully connected to DB ${process.env.DB_NAME}`);
 
-for(let i = 1; i <= userCount; i++) {
-    const randomUnixTimeStamp = Math.floor(Math.random() * (UNIX_END_TIMESTAMP - UNIX_START_TIMESTAMP + 1)) + UNIX_START_TIMESTAMP;
-    const mySqlDate = getMySQLDateFormatFromJSDate(new Date(convertToMilliseconds(randomUnixTimeStamp)));
-    const membershipType = generateRandomMembershipType();
-    const membershipStartDate = membershipType !== "FREE" ? getMembershipStartDateFromCreationTimestamp(randomUnixTimeStamp) : null;
-    
-    await connection.query(
-        `
+for (let i = 1; i <= userCount; i++) {
+	const randomUnixTimeStamp =
+		Math.floor(
+			Math.random() * (UNIX_END_TIMESTAMP - UNIX_START_TIMESTAMP + 1),
+		) + UNIX_START_TIMESTAMP;
+	const mySqlDate = getMySQLDateFormatFromJSDate(
+		new Date(convertToMilliseconds(randomUnixTimeStamp)),
+	);
+	const membershipType = generateRandomMembershipType();
+	const membershipStartDate =
+		membershipType !== "FREE"
+			? getMembershipStartDateFromCreationTimestamp(randomUnixTimeStamp)
+			: null;
+
+	await connection.query(
+		`
         INSERT INTO users (id, name, email, membership_type, paid_membership_start_date, created_at)
         VALUES (?, ?, ?, ?, ?, ?); 
         `,
-        [
-            i, 
-            `user${i}`, 
-            `user${i}@email.com`, 
-            membershipType, 
-            membershipStartDate, 
-            i === 1 ? FIRST_CREATION_DATE : mySqlDate]
-    );
+		[
+			i,
+			`user${i}`,
+			`user${i}@email.com`,
+			membershipType,
+			membershipStartDate,
+			i === 1 ? FIRST_CREATION_DATE : mySqlDate,
+		],
+	);
 }
 
-for(let i = 1; i <= websiteCount; i++) {
-    const randomUnixTimeStamp = Math.floor(Math.random() * (UNIX_END_TIMESTAMP - UNIX_START_TIMESTAMP + 1)) + UNIX_START_TIMESTAMP;
-    const mySqlDate = getMySQLDateFormatFromJSDate(new Date(convertToMilliseconds(randomUnixTimeStamp)));
+for (let i = 1; i <= websiteCount; i++) {
+	const randomUnixTimeStamp =
+		Math.floor(
+			Math.random() * (UNIX_END_TIMESTAMP - UNIX_START_TIMESTAMP + 1),
+		) + UNIX_START_TIMESTAMP;
+	const mySqlDate = getMySQLDateFormatFromJSDate(
+		new Date(convertToMilliseconds(randomUnixTimeStamp)),
+	);
 
-    await connection.query(
-        `
+	await connection.query(
+		`
         INSERT INTO websites (id, created_at)
         VALUES (?, ?);
         `,
-        [i, i === 1 ? FIRST_CREATION_DATE : mySqlDate]
-    );
+		[i, i === 1 ? FIRST_CREATION_DATE : mySqlDate],
+	);
 
-    const targetUserId = Math.ceil(Math.random() * userCount);
+	const targetUserId = Math.ceil(Math.random() * userCount);
 
-    await connection.query(
-        `
+	await connection.query(
+		`
         INSERT INTO user_websites (user_id, website_id)
         VALUES (?, ?);
         `,
-        [targetUserId, i]
-    );
+		[targetUserId, i],
+	);
 }
 
-for(let i = 1; i <= websiteCount; i++) {
-    const extraUsers = Math.floor(Math.random() * (maxExtraUsersPerWebsite + 1));
-    
-    let added = 0;
+for (let i = 1; i <= websiteCount; i++) {
+	const extraUsers = Math.floor(
+		Math.random() * (maxExtraUsersPerWebsite + 1),
+	);
 
-    while(added < extraUsers) {
-        const targetUserId = Math.ceil(Math.random() * userCount);
+	let added = 0;
 
-        const [log] = await connection.query(
-            `
+	while (added < extraUsers) {
+		const targetUserId = Math.ceil(Math.random() * userCount);
+
+		const [log] = await connection.query(
+			`
             INSERT IGNORE INTO user_websites (user_id, website_id)
             VALUES (?, ?);
             `,
-            [targetUserId, i]
-        );
+			[targetUserId, i],
+		);
 
-        if(
-            typeof log === "object" &&
-            log !== null &&
-            "affectedRows" in log &&
-            log.affectedRows === 1
-        ) {
-            added++;
-        }
-    }
+		if (
+			typeof log === "object" &&
+			log !== null &&
+			"affectedRows" in log &&
+			log.affectedRows === 1
+		) {
+			added++;
+		}
+	}
 }
 
 connection.end();
