@@ -109,7 +109,29 @@ for (let i = 1; i <= websiteCount; i++) {
 		[i, i === 1 ? FIRST_CREATION_DATE : mySqlDate],
 	);
 
-	const targetUserId = Math.ceil(Math.random() * userCount);
+	let targetUserId;
+
+    let validUserNotFound = true;
+
+    while(validUserNotFound && i !== 1) {
+        targetUserId = Math.ceil(Math.random() * userCount);
+
+        const [userRows] = await connection.query(
+            `SELECT created_at AS userCreationDate FROM users WHERE id = ?;`,
+            [targetUserId]
+        );
+        const [{ userCreationDate }] = userRows as { userCreationDate: Date }[];
+        const userCreationTimestamp = userCreationDate.getTime() / 1000;
+
+        const [websiteRows] = await connection.query(
+            `SELECT created_at AS websiteCreationDate FROM websites WHERE id = ?;`,
+            [i]
+        );
+        const [{ websiteCreationDate }] = websiteRows as { websiteCreationDate: Date }[];
+        const websiteCreationTimestamp = websiteCreationDate.getTime() / 1000;
+
+        if(userCreationTimestamp < websiteCreationTimestamp) validUserNotFound = false;
+    }
 
 	await connection.query(
 		`
