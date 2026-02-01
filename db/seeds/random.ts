@@ -113,10 +113,10 @@ for (let i = 1; i <= websiteCount; i++) {
 
 	await connection.query(
 		`
-        INSERT INTO user_websites (user_id, website_id)
-        VALUES (?, ?);
+        INSERT INTO user_websites (user_id, website_id, user_role)
+        VALUES (?, ?, ?);
         `,
-		[i === 1 ? i : targetUserId, i],
+		[i === 1 ? i : targetUserId, i, "PUBLISHER"],
 	);
 }
 
@@ -132,10 +132,10 @@ for (let i = 1; i <= websiteCount; i++) {
 
 		const [log] = await connection.query(
 			`
-            INSERT IGNORE INTO user_websites (user_id, website_id)
-            VALUES (?, ?);
+            INSERT IGNORE INTO user_websites (user_id, website_id, user_role)
+            VALUES (?, ?, ?);
             `,
-			[targetUserId, i],
+			[targetUserId, i, "CONTRIBUTOR"],
 		);
 
 		if (
