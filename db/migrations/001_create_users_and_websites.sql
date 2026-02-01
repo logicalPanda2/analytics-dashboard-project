@@ -20,6 +20,7 @@ CREATE TABLE websites (
 CREATE TABLE user_websites (
     user_id INT NOT NULL,
     website_id INT NOT NULL,
+    user_role ENUM('PUBLISHER', 'CONTRIBUTOR') NOT NULL,
 
     PRIMARY KEY (user_id, website_id),
 
