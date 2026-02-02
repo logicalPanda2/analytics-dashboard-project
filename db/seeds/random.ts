@@ -41,6 +41,12 @@ function getMySQLDateFormatFromJSDate(date: Date) {
 		.join("");
 }
 
+function getTimeStampNow() {
+    return convertToSeconds(
+        new Date().getTime()
+    );
+}
+
 const connection = await mysql.createConnection({
 	host: process.env.DB_HOST,
 	user: process.env.DB_USER,
@@ -50,12 +56,13 @@ const connection = await mysql.createConnection({
 const userCount = 100;
 const websiteCount = 25;
 const maxExtraUsersPerWebsite = 3;
-const UNIX_START_TIMESTAMP = convertToSeconds(
-	new Date("2025-10-01T00:00:00Z").getTime(),
-);
-const UNIX_END_TIMESTAMP = convertToSeconds(
-	new Date("2026-01-01T00:00:00Z").getTime(),
-);
+const estimatedSixMonthsInMilliseconds = 60 * 60 * 24 * 30 * 6 * 1000;
+const UNIX_END_TIMESTAMP = Math.round(convertToSeconds(
+	new Date().getTime(),
+));
+const UNIX_START_TIMESTAMP = Math.round(convertToSeconds(
+	new Date(new Date().getTime() - estimatedSixMonthsInMilliseconds).getTime(),
+));
 const FIRST_CREATION_DATE = getMySQLDateFormatFromJSDate(
 	new Date(convertToMilliseconds(UNIX_START_TIMESTAMP)),
 );
@@ -70,26 +77,56 @@ for (let i = 1; i <= userCount; i++) {
 	const mySqlDate = getMySQLDateFormatFromJSDate(
 		new Date(convertToMilliseconds(randomUnixTimeStamp)),
 	);
-	const membershipType = generateRandomMembershipType();
-	const membershipStartDate =
-		membershipType !== "FREE"
-			? getMembershipStartDateFromCreationTimestamp(randomUnixTimeStamp)
-			: null;
 
 	await connection.query(
 		`
-        INSERT INTO users (id, name, email, membership_type, paid_membership_start_date, created_at)
-        VALUES (?, ?, ?, ?, ?, ?); 
+        INSERT INTO users (id, name, email, created_at)
+        VALUES (?, ?, ?, ?); 
         `,
 		[
 			i,
 			`user${i}`,
 			`user${i}@email.com`,
-			membershipType,
-			membershipStartDate,
 			i === 1 ? FIRST_CREATION_DATE : mySqlDate,
 		],
 	);
+}
+
+let paidUsers = 0;
+const goodPaidUserAmount = 41;
+while(paidUsers < goodPaidUserAmount) {
+    const targetUserId = Math.ceil(Math.random() * userCount);
+    const [userRows] = await connection.query(
+            `SELECT created_at AS userCreationDate FROM users WHERE id = ?;`,
+            [targetUserId]
+        );
+    const [{ userCreationDate }] = userRows as { userCreationDate: Date }[];
+    const randomUserTimeStamp = userCreationDate.getTime() / 1000;
+
+    const membershipType = generateRandomMembershipType();
+
+    if(membershipType === "FREE") continue;
+
+	const membershipStartDate = getMembershipStartDateFromCreationTimestamp(randomUserTimeStamp);    
+    const membershipStartTimestamp = convertToSeconds(
+        new Date(membershipStartDate).getTime()
+    );
+    
+    if(membershipStartTimestamp > getTimeStampNow()) {
+        continue;
+    } else {
+        await connection.query(
+            `UPDATE users SET membership_type = ? WHERE id = ?`,
+            [membershipType, targetUserId]
+        );
+
+        await connection.query(
+            `UPDATE users SET paid_membership_start_date = ? WHERE id = ?`,
+            [membershipStartDate, targetUserId]
+        );
+
+        paidUsers++;
+    }
 }
 
 for (let i = 1; i <= websiteCount; i++) {
