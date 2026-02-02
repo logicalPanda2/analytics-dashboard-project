@@ -28,7 +28,7 @@ export async function fetchCountFromTables(...tables: string[]) {
 	}
 }
 
-export async function computeAverageTimeToFirstPublishOverDays(days: 30 | 7 = 7) {
+export async function computeAverageTimeToFirstPublishOverDays() {
     const connection = await createMySQLConnection();
 
     try {
@@ -75,8 +75,6 @@ export async function computeAverageTimeToFirstPublishOverDays(days: 30 | 7 = 7)
         connection.end();
     }
 }
-
-console.log(await computeAverageTimeToFirstPublishOverDays());
 
 export async function createMySQLConnection() {
     return await mysql.createConnection({
