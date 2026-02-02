@@ -28,6 +28,56 @@ export async function fetchCountFromTables(...tables: string[]) {
 	}
 }
 
+export async function computeAverageTimeToFirstPublishOverDays(days: 30 | 7 = 7) {
+    const connection = await createMySQLConnection();
+
+    try {
+        const [rows] = await connection.query(
+            `SELECT * FROM user_websites WHERE user_role = "PUBLISHER";`
+        );
+
+        let total = 0;
+        let TTFPSumInUnixTime = 0;
+        
+        for(
+            const row of rows as { 
+                user_id: number,
+                website_id: number,
+                user_role: "PUBLISHER",
+            }[]
+        ) {
+            const [userRows] = await connection.query(
+                `SELECT created_at AS userCreationDate FROM users WHERE id = ?;`,
+                [row.user_id]
+            );
+            const [{ userCreationDate }] = userRows as { userCreationDate: Date }[];
+            const userCreationTimestamp = userCreationDate.getTime() / 1000;
+
+            const [websiteRows] = await connection.query(
+                `SELECT created_at AS websiteCreationDate FROM websites WHERE id = ?;`,
+                [row.website_id]
+            );
+            const [{ websiteCreationDate }] = websiteRows as { websiteCreationDate: Date }[];
+            const websiteCreationTimestamp = websiteCreationDate.getTime() / 1000;
+
+            const TTFP = websiteCreationTimestamp - userCreationTimestamp;
+
+            TTFPSumInUnixTime += TTFP;
+            total++;
+        }
+
+        const TTFPAverageInDays = Math.round((TTFPSumInUnixTime / total) / 60 / 60 / 24);
+        
+        return TTFPAverageInDays;
+    } catch(e) {
+        console.error(e);
+    } finally {
+        connection.end();
+    }
+}
+
+console.log(await computeAverageTimeToFirstPublishOverDays());
+
 export async function createMySQLConnection() {
     return await mysql.createConnection({
 		host: process.env.DB_HOST,
