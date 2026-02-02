@@ -4,12 +4,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 export async function fetchCountFromTables(...tables: string[]) {
-	const connection = await mysql.createConnection({
-		host: process.env.DB_HOST,
-		user: process.env.DB_USER,
-		database: process.env.DB_NAME,
-		password: process.env.DB_PASSWORD,
-	});
+	const connection = await createMySQLConnection();
 
 	try {
 		const counts: Record<string, number> = {};
@@ -26,7 +21,18 @@ export async function fetchCountFromTables(...tables: string[]) {
 		}
 
 		return Object.entries(counts);
-	} finally {
+	} catch(e) {
+        console.error(e);
+    } finally {
 		connection.end();
 	}
+}
+
+export async function createMySQLConnection() {
+    return await mysql.createConnection({
+		host: process.env.DB_HOST,
+		user: process.env.DB_USER,
+		database: process.env.DB_NAME,
+		password: process.env.DB_PASSWORD,
+	});
 }
