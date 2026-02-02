@@ -28,7 +28,7 @@ export async function fetchCountFromTables(...tables: string[]) {
 	}
 }
 
-export async function computeAverageTimeToFirstPublishOverDays() {
+export async function computeAverageTimeToFirstPublish() {
     const connection = await createMySQLConnection();
 
     try {
