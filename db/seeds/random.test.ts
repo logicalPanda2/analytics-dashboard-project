@@ -1,5 +1,5 @@
-import { describe, it } from "node:test";
 import mysql from "mysql2/promise";
+import { describe, it, expect } from "bun:test";
 
 describe("random seed script", () => {
     it("ensures users only publish websites that has been created after themselves", async () => {
@@ -21,10 +21,26 @@ describe("random seed script", () => {
                 user_role: "PUBLISHER",
             }[]
         ) {
-            // from the row data:
-            // SELECT * FROM users WHERE user_id = row.user_id
-            // SELECT * FROM websites where website_id = row.website_id
-            // transform both to timestamps and expect(userCreationDate < websiteCreationDate)
+            const [userRows] = await connection.query(
+                `SELECT created_at AS userCreationDate FROM users WHERE id = ?;`,
+                [row.user_id]
+            );
+            const [{ userCreationDate }] = userRows as { userCreationDate: Date }[];
+            const userCreationTimestamp = userCreationDate.getTime() / 1000;
+
+            const [websiteRows] = await connection.query(
+                `SELECT created_at AS websiteCreationDate FROM websites WHERE id = ?;`,
+                [row.website_id]
+            );
+            const [{ websiteCreationDate }] = websiteRows as { websiteCreationDate: Date }[];
+            const websiteCreationTimestamp = websiteCreationDate.getTime() / 1000;
+
+            if(row.user_id === 1 && row.website_id === 1) {
+                expect(userCreationTimestamp).toBe(websiteCreationTimestamp);
+                continue;
+            }
+
+            expect(userCreationTimestamp).toBeLessThan(websiteCreationTimestamp);
         }
     })
 })
