@@ -121,8 +121,38 @@ export async function fetchFreeToPaidConversionTime() {
 
         const FTPAverageInDays = Math.round((FTPSumInUnixTime / total) / 60 / 60 / 24);
         
-        console.log(FTPAverageInDays);
         return FTPAverageInDays;
+    } catch(e) {
+        console.error(e);
+    } finally {
+        connection.end();
+    }
+}
+
+export async function fetchTierDistribution() {
+    const connection = await createMySQLConnection();
+
+    try {
+        const [freeRows] = await connection.query(
+            `SELECT COUNT(*) AS free FROM users WHERE membership_type = "FREE";`
+        );
+        const [{ free }] = freeRows as { free: number }[];
+
+        const [paidRows] = await connection.query(
+            `SELECT COUNT(*) AS paid FROM users WHERE membership_type = "PAID";`
+        );
+        const [{ paid }] = paidRows as { paid: number }[]; 
+
+        const [premiumRows] = await connection.query(
+            `SELECT COUNT(*) AS premium FROM users WHERE membership_type = "PREMIUM";`
+        );
+        const [{ premium }] = premiumRows as { premium: number }[]; 
+        
+        return {
+            free, 
+            paid,
+            premium
+        };
     } catch(e) {
         console.error(e);
     } finally {
