@@ -76,6 +76,23 @@ export async function computeAverageTimeToFirstPublish() {
     }
 }
 
+export async function fetchPaidMemberCount() {
+    const connection = await createMySQLConnection();
+
+    try {
+        const [rows] = await connection.query(
+            `SELECT COUNT(*) AS count FROM users WHERE membership_type != "FREE";`
+        );
+        const [{ count }] = rows as { count: number }[];
+
+		return count;
+	} catch(e) {
+        console.error(e);
+    } finally {
+		connection.end();
+	}
+}
+
 export async function createMySQLConnection() {
     return await mysql.createConnection({
 		host: process.env.DB_HOST,
