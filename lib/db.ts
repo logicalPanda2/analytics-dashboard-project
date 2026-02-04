@@ -160,6 +160,37 @@ export async function fetchTierDistribution() {
     }
 }
 
+export async function fetchMRR() {
+    const connection = await createMySQLConnection();
+
+    try {
+        const [paidUsers] = await connection.query(
+            `SELECT * 
+            FROM users 
+            WHERE 
+                membership_type = "PAID" AND
+                paid_membership_start_date BETWEEN (NOW() - INTERVAL 30 DAY) AND NOW();`
+        );
+        const [{ paid }] = paidUsers as { paid: number }[];
+        const [premiumUsers] = await connection.query(
+            `SELECT * 
+            FROM users 
+            WHERE 
+                membership_type = "PREMIUM" AND
+                paid_membership_start_date BETWEEN (NOW() - INTERVAL 30 DAY) AND NOW();`
+        );
+        const [{ premium }] = premiumUsers as { premium: number }[];
+
+        const MRRInUSD = paid * 7.99 + premium * 24.99;
+
+        return MRRInUSD;
+    } catch(e) {
+        console.error(e);
+    } finally {
+        connection.end();
+    }
+}
+
 export async function createMySQLConnection() {
     return await mysql.createConnection({
 		host: process.env.DB_HOST,
