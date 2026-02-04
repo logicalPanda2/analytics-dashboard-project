@@ -93,6 +93,43 @@ export async function fetchPaidMemberCount() {
 	}
 }
 
+export async function fetchFreeToPaidConversionTime() {
+    const connection = await createMySQLConnection();
+
+    try {
+        const [rows] = await connection.query(
+            `SELECT paid_membership_start_date, created_at FROM users WHERE membership_type != "FREE";`
+        );
+
+        let total = 0;
+        let FTPSumInUnixTime = 0;
+        
+        for (
+            const row of rows as {
+                paid_membership_start_date: Date,
+                created_at: Date,
+            }[]
+        ) {
+            const userCreationTimestamp = row.created_at.getTime() / 1000;
+            const paidMembershipStartTimestamp = row.paid_membership_start_date.getTime() / 1000;
+
+            const FTPT = paidMembershipStartTimestamp - userCreationTimestamp;
+
+            FTPSumInUnixTime += FTPT;
+            total++;
+        }
+
+        const FTPAverageInDays = Math.round((FTPSumInUnixTime / total) / 60 / 60 / 24);
+        
+        console.log(FTPAverageInDays);
+        return FTPAverageInDays;
+    } catch(e) {
+        console.error(e);
+    } finally {
+        connection.end();
+    }
+}
+
 export async function createMySQLConnection() {
     return await mysql.createConnection({
 		host: process.env.DB_HOST,
