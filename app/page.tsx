@@ -1,7 +1,13 @@
 import { fetchCountFromTables } from "@/lib/db";
+import DashboardClient from "./components/DashboardClient";
 
-export default async function Home() {
+export default async function Dashboard({ 
+    searchParams 
+}: {
+    searchParams: Promise<{ range?: string}> 
+}) {
 	const counts = await fetchCountFromTables("users", "websites");
+    const { range } = await searchParams ?? "1w";
 
 	return (
         <>
@@ -12,6 +18,7 @@ export default async function Home() {
                 })
                 : "An unexpected error occured."
             }
+            <DashboardClient />
         </>
     )
 }
