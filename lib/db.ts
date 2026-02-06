@@ -3,6 +3,14 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+interface Range {
+    from: MySQLDateString,
+    to: MySQLDateString,
+    bucket: string,
+}
+
+type MySQLDateString = `${number}-${number}-${number} ${number}:${number}:${number}`;
+
 export async function fetchCountFromTables(...tables: string[]) {
 	const connection = await createMySQLConnection();
 
@@ -200,15 +208,15 @@ export async function createMySQLConnection() {
 	});
 }
 
-function getMySQLDateFormatFromJSDate(date: Date) {
+function getMySQLDateFormatFromJSDate(date: Date): MySQLDateString {
 	return date
 		.toISOString()
 		.split("")
 		.map((char) => (char === "Z" || char === "T" ? " " : char))
-		.join("");
+		.join("").trim() as MySQLDateString;
 }
 
-export function parseRange(range: string) {
+export function parseRange(range: string): Range {
     const oneWeekInSeconds = 7 * 24 * 60 * 60;
     const oneMonthInSeconds = 30 * 24 * 60 * 60;
     const threeMonthsInSeconds = oneMonthInSeconds * 3;
@@ -219,18 +227,25 @@ export function parseRange(range: string) {
             return {
                 from: getMySQLDateFormatFromJSDate(new Date()),
                 to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneWeekInSeconds * 1000))),
+                bucket: "DAY",
             };
         case "1m": 
             return {
                 from: getMySQLDateFormatFromJSDate(new Date()),
                 to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneMonthInSeconds * 1000))),
+                bucket: "WEEK",
             };
         case "3m": 
             return {
                 from: getMySQLDateFormatFromJSDate(new Date()),
                 to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (threeMonthsInSeconds * 1000))),
+                bucket: "WEEK",
             };
         default:
-            return new Error("Invalid value in URL range parameter");
+            return {
+                from: getMySQLDateFormatFromJSDate(new Date()),
+                to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneWeekInSeconds * 1000))),
+                bucket: "DAY",
+            };
     }
 }
