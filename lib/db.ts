@@ -199,3 +199,38 @@ export async function createMySQLConnection() {
 		password: process.env.DB_PASSWORD,
 	});
 }
+
+function getMySQLDateFormatFromJSDate(date: Date) {
+	return date
+		.toISOString()
+		.split("")
+		.map((char) => (char === "Z" || char === "T" ? " " : char))
+		.join("");
+}
+
+export function parseRange(range: string) {
+    const oneWeekInSeconds = 7 * 24 * 60 * 60;
+    const oneMonthInSeconds = 30 * 24 * 60 * 60;
+    const threeMonthsInSeconds = oneMonthInSeconds * 3;
+    const nowTimestamp = new Date().getTime();
+    
+    switch (range) {
+        case "1w": 
+            return {
+                from: getMySQLDateFormatFromJSDate(new Date()),
+                to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneWeekInSeconds * 1000))),
+            };
+        case "1m": 
+            return {
+                from: getMySQLDateFormatFromJSDate(new Date()),
+                to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneMonthInSeconds * 1000))),
+            };
+        case "3m": 
+            return {
+                from: getMySQLDateFormatFromJSDate(new Date()),
+                to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (threeMonthsInSeconds * 1000))),
+            };
+        default:
+            return new Error("Invalid value in URL range parameter");
+    }
+}
