@@ -11,7 +11,7 @@ interface Range {
 
 type MySQLDateString = `${number}-${number}-${number} ${number}:${number}:${number}`;
 
-export async function fetchCountFromTables(...tables: string[]) {
+export async function fetchCountFromTables(range: Range, ...tables: string[]) {
 	const connection = await createMySQLConnection();
 
 	try {
@@ -19,22 +19,25 @@ export async function fetchCountFromTables(...tables: string[]) {
 
 		for (const table of tables) {
 			const [rows] = await connection.query(
-				`SELECT COUNT(*) AS count FROM ??;`,
+				`SELECT COUNT(*) AS count FROM ??
+                WHERE created_at BETWEEN '${range.from}' AND '${range.to};'`,
 				[table],
 			);
 
-			const [{ count }] = rows as { count: number }[];
-
-			counts[table] = count;
+            const [{ count }] = rows as {count: number}[];
+            
+            counts[table] = count;
 		}
 
-		return Object.entries(counts);
+        console.log(counts);
 	} catch(e) {
         console.error(e);
     } finally {
 		connection.end();
 	}
 }
+
+fetchCountFromTables(parseRange("3m"), "users", "websites");
 
 export async function fetchTimeToFirstPublish() {
     const connection = await createMySQLConnection();
@@ -225,26 +228,26 @@ export function parseRange(range: string): Range {
     switch (range) {
         case "1w": 
             return {
-                from: getMySQLDateFormatFromJSDate(new Date()),
-                to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneWeekInSeconds * 1000))),
+                to: getMySQLDateFormatFromJSDate(new Date()),
+                from: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneWeekInSeconds * 1000))),
                 bucket: "DAY",
             };
         case "1m": 
             return {
-                from: getMySQLDateFormatFromJSDate(new Date()),
-                to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneMonthInSeconds * 1000))),
+                to: getMySQLDateFormatFromJSDate(new Date()),
+                from: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneMonthInSeconds * 1000))),
                 bucket: "WEEK",
             };
         case "3m": 
             return {
-                from: getMySQLDateFormatFromJSDate(new Date()),
-                to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (threeMonthsInSeconds * 1000))),
+                to: getMySQLDateFormatFromJSDate(new Date()),
+                from: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (threeMonthsInSeconds * 1000))),
                 bucket: "WEEK",
             };
         default:
             return {
-                from: getMySQLDateFormatFromJSDate(new Date()),
-                to: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneWeekInSeconds * 1000))),
+                to: getMySQLDateFormatFromJSDate(new Date()),
+                from: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (oneWeekInSeconds * 1000))),
                 bucket: "DAY",
             };
     }
