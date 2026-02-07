@@ -11,33 +11,56 @@ interface Range {
 
 type MySQLDateString = `${number}-${number}-${number} ${number}:${number}:${number}`;
 
-export async function fetchCountFromTables(range: Range, ...tables: string[]) {
+export async function fetchCountFromTable(range: Range, ...tables: string[]) {
 	const connection = await createMySQLConnection();
 
 	try {
-		const counts: Record<string, number> = {};
+		const snapshots: Record<string, MySQLDateString | number>[] = [];
 
 		for (const table of tables) {
-			const [rows] = await connection.query(
-				`SELECT COUNT(*) AS count FROM ??
-                WHERE created_at BETWEEN '${range.from}' AND '${range.to};'`,
-				[table],
-			);
+            const timeGap = 
+                range.bucket === "WEEK" 
+                ? 7 * 24 * 60 * 60 * 1000
+                : 24 * 60 * 60 * 1000;
+            const unixEndRange = new Date(range.to).getTime();
+            let unixFrom = new Date(range.from).getTime();
+            let unixTo = new Date(unixFrom + timeGap).getTime();
 
-            const [{ count }] = rows as {count: number}[];
-            
-            counts[table] = count;
+            while((unixFrom + 1) < unixEndRange) { // TEMPORARY FIX: 1 added to avoid accidental calculation error.
+                let mySqlFrom = getMySQLDateFormatFromJSDate(
+                    new Date(unixFrom)
+                );
+                let mySqlTo = getMySQLDateFormatFromJSDate(
+                    new Date(unixTo)
+                );
+
+                const [rows] = await connection.query(
+                    `SELECT COUNT(*) AS count FROM ??
+                    WHERE created_at BETWEEN '${mySqlFrom}' AND '${mySqlTo}';`,
+                    [table],
+                );
+
+                const [{ count }] = rows as {count: number}[];
+                const snapshot = {
+                    from: mySqlFrom,
+                    to: mySqlTo,
+                    count: count,
+                }
+
+                snapshots.push(snapshot);
+
+                unixFrom += timeGap;
+                unixTo += timeGap;
+            }
 		}
 
-        console.log(counts);
+        return snapshots;
 	} catch(e) {
         console.error(e);
     } finally {
 		connection.end();
 	}
 }
-
-fetchCountFromTables(parseRange("3m"), "users", "websites");
 
 export async function fetchTimeToFirstPublish() {
     const connection = await createMySQLConnection();
