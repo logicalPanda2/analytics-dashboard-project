@@ -275,8 +275,6 @@ export async function fetchMRR(range: Range) {
             unixTo += timeGap;
         }
 
-        snapshots.forEach(s => console.log(s));
-
         return snapshots;
     } catch(e) {
         console.error(e);
