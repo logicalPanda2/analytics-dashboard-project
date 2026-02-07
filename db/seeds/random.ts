@@ -42,9 +42,7 @@ function getMySQLDateFormatFromJSDate(date: Date) {
 }
 
 function getTimeStampNow() {
-    return convertToSeconds(
-        new Date().getTime()
-    );
+	return convertToSeconds(new Date().getTime());
 }
 
 const connection = await mysql.createConnection({
@@ -57,12 +55,14 @@ const userCount = 100;
 const websiteCount = 25;
 const maxExtraUsersPerWebsite = 3;
 const estimatedSixMonthsInMilliseconds = 60 * 60 * 24 * 30 * 6 * 1000;
-const UNIX_END_TIMESTAMP = Math.round(convertToSeconds(
-	new Date().getTime(),
-));
-const UNIX_START_TIMESTAMP = Math.round(convertToSeconds(
-	new Date(new Date().getTime() - estimatedSixMonthsInMilliseconds).getTime(),
-));
+const UNIX_END_TIMESTAMP = Math.round(convertToSeconds(new Date().getTime()));
+const UNIX_START_TIMESTAMP = Math.round(
+	convertToSeconds(
+		new Date(
+			new Date().getTime() - estimatedSixMonthsInMilliseconds,
+		).getTime(),
+	),
+);
 const FIRST_CREATION_DATE = getMySQLDateFormatFromJSDate(
 	new Date(convertToMilliseconds(UNIX_START_TIMESTAMP)),
 );
@@ -94,39 +94,40 @@ for (let i = 1; i <= userCount; i++) {
 
 let paidUsers = 0;
 const goodPaidUserAmount = 41;
-while(paidUsers < goodPaidUserAmount) {
-    const targetUserId = Math.ceil(Math.random() * userCount);
-    const [userRows] = await connection.query(
-            `SELECT created_at AS userCreationDate FROM users WHERE id = ?;`,
-            [targetUserId]
-        );
-    const [{ userCreationDate }] = userRows as { userCreationDate: Date }[];
-    const randomUserTimeStamp = userCreationDate.getTime() / 1000;
+while (paidUsers < goodPaidUserAmount) {
+	const targetUserId = Math.ceil(Math.random() * userCount);
+	const [userRows] = await connection.query(
+		`SELECT created_at AS userCreationDate FROM users WHERE id = ?;`,
+		[targetUserId],
+	);
+	const [{ userCreationDate }] = userRows as { userCreationDate: Date }[];
+	const randomUserTimeStamp = userCreationDate.getTime() / 1000;
 
-    const membershipType = generateRandomMembershipType();
+	const membershipType = generateRandomMembershipType();
 
-    if(membershipType === "FREE") continue;
+	if (membershipType === "FREE") continue;
 
-	const membershipStartDate = getMembershipStartDateFromCreationTimestamp(randomUserTimeStamp);    
-    const membershipStartTimestamp = convertToSeconds(
-        new Date(membershipStartDate).getTime()
-    );
-    
-    if(membershipStartTimestamp > getTimeStampNow()) {
-        continue;
-    } else {
-        await connection.query(
-            `UPDATE users SET membership_type = ? WHERE id = ?`,
-            [membershipType, targetUserId]
-        );
+	const membershipStartDate =
+		getMembershipStartDateFromCreationTimestamp(randomUserTimeStamp);
+	const membershipStartTimestamp = convertToSeconds(
+		new Date(membershipStartDate).getTime(),
+	);
 
-        await connection.query(
-            `UPDATE users SET paid_membership_start_date = ? WHERE id = ?`,
-            [membershipStartDate, targetUserId]
-        );
+	if (membershipStartTimestamp > getTimeStampNow()) {
+		continue;
+	} else {
+		await connection.query(
+			`UPDATE users SET membership_type = ? WHERE id = ?`,
+			[membershipType, targetUserId],
+		);
 
-        paidUsers++;
-    }
+		await connection.query(
+			`UPDATE users SET paid_membership_start_date = ? WHERE id = ?`,
+			[membershipStartDate, targetUserId],
+		);
+
+		paidUsers++;
+	}
 }
 
 for (let i = 1; i <= websiteCount; i++) {
@@ -148,27 +149,30 @@ for (let i = 1; i <= websiteCount; i++) {
 
 	let targetUserId;
 
-    let validUserNotFound = true;
+	let validUserNotFound = true;
 
-    while(validUserNotFound && i !== 1) {
-        targetUserId = Math.ceil(Math.random() * userCount);
+	while (validUserNotFound && i !== 1) {
+		targetUserId = Math.ceil(Math.random() * userCount);
 
-        const [userRows] = await connection.query(
-            `SELECT created_at AS userCreationDate FROM users WHERE id = ?;`,
-            [targetUserId]
-        );
-        const [{ userCreationDate }] = userRows as { userCreationDate: Date }[];
-        const userCreationTimestamp = userCreationDate.getTime() / 1000;
+		const [userRows] = await connection.query(
+			`SELECT created_at AS userCreationDate FROM users WHERE id = ?;`,
+			[targetUserId],
+		);
+		const [{ userCreationDate }] = userRows as { userCreationDate: Date }[];
+		const userCreationTimestamp = userCreationDate.getTime() / 1000;
 
-        const [websiteRows] = await connection.query(
-            `SELECT created_at AS websiteCreationDate FROM websites WHERE id = ?;`,
-            [i]
-        );
-        const [{ websiteCreationDate }] = websiteRows as { websiteCreationDate: Date }[];
-        const websiteCreationTimestamp = websiteCreationDate.getTime() / 1000;
+		const [websiteRows] = await connection.query(
+			`SELECT created_at AS websiteCreationDate FROM websites WHERE id = ?;`,
+			[i],
+		);
+		const [{ websiteCreationDate }] = websiteRows as {
+			websiteCreationDate: Date;
+		}[];
+		const websiteCreationTimestamp = websiteCreationDate.getTime() / 1000;
 
-        if(userCreationTimestamp < websiteCreationTimestamp) validUserNotFound = false;
-    }
+		if (userCreationTimestamp < websiteCreationTimestamp)
+			validUserNotFound = false;
+	}
 
 	await connection.query(
 		`
@@ -179,18 +183,19 @@ for (let i = 1; i <= websiteCount; i++) {
 	);
 }
 
-for(let i = 1; i <= userCount; i++) {
-    const [rows] = await connection.query(
-        `SELECT COUNT(*) AS publishedSites FROM user_websites WHERE user_id = ? AND user_role = "PUBLISHER";`,
-        [i]
-    );
+for (let i = 1; i <= userCount; i++) {
+	const [rows] = await connection.query(
+		`SELECT COUNT(*) AS publishedSites FROM user_websites WHERE user_id = ? AND user_role = "PUBLISHER";`,
+		[i],
+	);
 
-    const [{ publishedSites }] = rows as { publishedSites: number }[];
+	const [{ publishedSites }] = rows as { publishedSites: number }[];
 
-    if(publishedSites > 0) await connection.query(
-        `UPDATE users SET published_sites = ? WHERE id = ?;`,
-        [publishedSites, i]
-    );
+	if (publishedSites > 0)
+		await connection.query(
+			`UPDATE users SET published_sites = ? WHERE id = ?;`,
+			[publishedSites, i],
+		);
 }
 
 for (let i = 1; i <= websiteCount; i++) {
