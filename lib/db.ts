@@ -110,16 +110,48 @@ export async function fetchTimeToFirstPublish() {
     }
 }
 
-export async function fetchPaidMemberCount() {
+export async function fetchPaidMemberCount(range: Range) {
     const connection = await createMySQLConnection();
+    const snapshots: Record<string, MySQLDateString | number>[] = [];
 
     try {
-        const [rows] = await connection.query(
-            `SELECT COUNT(*) AS count FROM users WHERE membership_type != "FREE";`
-        );
-        const [{ count }] = rows as { count: number }[];
+        const timeGap = 
+            range.bucket === "WEEK" 
+            ? 7 * 24 * 60 * 60 * 1000
+            : 24 * 60 * 60 * 1000;
+        const unixEndRange = new Date(range.to).getTime();
+        let unixFrom = new Date(range.from).getTime();
+        let unixTo = new Date(unixFrom + timeGap).getTime();
 
-		return count;
+        while((unixFrom + 1) < unixEndRange) { // TEMPORARY FIX: 1 added to avoid accidental calculation error.
+            let mySqlFrom = getMySQLDateFormatFromJSDate(
+                new Date(unixFrom)
+            );
+            let mySqlTo = getMySQLDateFormatFromJSDate(
+                new Date(unixTo)
+            );
+
+            const [rows] = await connection.query(
+                `SELECT COUNT(*) AS count FROM users
+                WHERE
+                    membership_type != 'FREE' AND 
+                    created_at BETWEEN '${mySqlFrom}' AND '${mySqlTo}';`,
+            );
+
+            const [{ count }] = rows as {count: number}[];
+            const snapshot = {
+                from: mySqlFrom,
+                to: mySqlTo,
+                count: count,
+            }
+
+            snapshots.push(snapshot);
+
+            unixFrom += timeGap;
+            unixTo += timeGap;
+        }
+
+        return snapshots;
 	} catch(e) {
         console.error(e);
     } finally {
@@ -265,7 +297,7 @@ export function parseRange(range: string): Range {
             return {
                 to: getMySQLDateFormatFromJSDate(new Date()),
                 from: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (threeMonthsInSeconds * 1000))),
-                bucket: "MONTH",
+                bucket: "WEEK",
             };
         default:
             return {
