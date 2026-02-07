@@ -265,7 +265,7 @@ export function parseRange(range: string): Range {
             return {
                 to: getMySQLDateFormatFromJSDate(new Date()),
                 from: getMySQLDateFormatFromJSDate(new Date(nowTimestamp - (threeMonthsInSeconds * 1000))),
-                bucket: "WEEK",
+                bucket: "MONTH",
             };
         default:
             return {
