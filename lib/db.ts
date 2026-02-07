@@ -112,9 +112,9 @@ export async function fetchTimeToFirstPublish() {
 
 export async function fetchPaidMemberCount(range: Range) {
     const connection = await createMySQLConnection();
-    const snapshots: Record<string, MySQLDateString | number>[] = [];
 
     try {
+        const snapshots: Record<string, MySQLDateString | number>[] = [];
         const timeGap = 
             range.bucket === "WEEK" 
             ? 7 * 24 * 60 * 60 * 1000
@@ -226,30 +226,58 @@ export async function fetchTierDistribution() {
     }
 }
 
-export async function fetchMRR() {
+export async function fetchMRR(range: Range) {
     const connection = await createMySQLConnection();
 
     try {
-        const [paidUsers] = await connection.query(
-            `SELECT * 
-            FROM users 
-            WHERE 
-                membership_type = "PAID" AND
-                paid_membership_start_date BETWEEN (NOW() - INTERVAL 30 DAY) AND NOW();`
-        );
-        const [{ paid }] = paidUsers as { paid: number }[];
-        const [premiumUsers] = await connection.query(
-            `SELECT * 
-            FROM users 
-            WHERE 
-                membership_type = "PREMIUM" AND
-                paid_membership_start_date BETWEEN (NOW() - INTERVAL 30 DAY) AND NOW();`
-        );
-        const [{ premium }] = premiumUsers as { premium: number }[];
+        const snapshots: Record<string, MySQLDateString | number>[] = [];
+        const timeGap = 30 * 24 * 60 * 60 * 1000;
+        const unixEndRange = new Date(range.to).getTime();
+        let unixFrom = new Date(range.from).getTime();
+        let unixTo = new Date(unixFrom + timeGap).getTime();
 
-        const MRRInUSD = paid * 7.99 + premium * 24.99;
+        while((unixFrom + 1) < unixEndRange) {
+            let mySqlFrom = getMySQLDateFormatFromJSDate(
+                new Date(unixFrom)
+            );
+            let mySqlTo = getMySQLDateFormatFromJSDate(
+                new Date(unixTo)
+            );
 
-        return MRRInUSD;
+            const [paidUsers] = await connection.query(
+                `SELECT COUNT(*) AS paid 
+                FROM users 
+                WHERE 
+                    membership_type = "PAID" AND
+                    paid_membership_start_date BETWEEN '${mySqlFrom}' AND '${mySqlTo}';`
+            );
+            const [{ paid }] = paidUsers as { paid: number }[];
+            const [premiumUsers] = await connection.query(
+                `SELECT COUNT(*) AS premium 
+                FROM users 
+                WHERE 
+                    membership_type = "PREMIUM" AND
+                    paid_membership_start_date BETWEEN '${mySqlFrom}' AND '${mySqlTo}';`
+            );
+            const [{ premium }] = premiumUsers as { premium: number }[];
+
+            const MRRInUSD = paid * 7.99 + premium * 24.99;
+
+            const snapshot = {
+                from: mySqlFrom,
+                to: mySqlTo,
+                mrr: MRRInUSD
+            } 
+
+            snapshots.push(snapshot);
+
+            unixFrom += timeGap;
+            unixTo += timeGap;
+        }
+
+        snapshots.forEach(s => console.log(s));
+
+        return snapshots;
     } catch(e) {
         console.error(e);
     } finally {
