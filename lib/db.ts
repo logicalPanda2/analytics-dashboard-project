@@ -1,6 +1,5 @@
 import mysql from "mysql2/promise";
 import dotenv from "dotenv";
-import { getMySQLDateFormatFromJSDate } from "@/utils";
 
 dotenv.config();
 
@@ -282,6 +281,17 @@ export async function createMySQLConnection() {
 		database: process.env.DB_NAME,
 		password: process.env.DB_PASSWORD,
 	});
+}
+
+// kept local as @ aliases don't work when debugging and running this file with Node
+
+export function getMySQLDateFormatFromJSDate(date: Date): MySQLDateString {
+	return date
+		.toISOString()
+		.split("")
+		.map((char) => (char === "Z" || char === "T" ? " " : char))
+		.join("")
+		.trim() as MySQLDateString;
 }
 
 export function parseRange(range: string): DateRange {
