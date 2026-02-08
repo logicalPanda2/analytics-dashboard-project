@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 
-export default function DashboardClient({ data }: DashboardClientProps) {
+export default function DashboardClient({ data, range }: DashboardClientProps) {
 	const router = useRouter();
 	const params = useSearchParams();
 
@@ -14,66 +14,32 @@ export default function DashboardClient({ data }: DashboardClientProps) {
 	}
 
 	return (
-		<>
-			{data.userSeries
-				? data.userSeries.map((dataPoint) => {
-						return (
-							<p key={dataPoint.from}>
-								There are {dataPoint.count} new users from{" "}
-								{dataPoint.from} to {dataPoint.to}
-							</p>
-						);
-					})
-				: "An unexpected error occured."}
-			{data.websiteSeries
-				? data.websiteSeries.map((dataPoint) => {
-						return (
-							<p key={dataPoint.from}>
-								There are {dataPoint.count} new websites from{" "}
-								{dataPoint.from} to {dataPoint.to}
-							</p>
-						);
-					})
-				: "An unexpected error occured."}
-			{data.mrrSeries
-				? data.mrrSeries.map((dataPoint) => {
-						return (
-							<p key={dataPoint.from}>
-								From {dataPoint.from} to {dataPoint.to}, a profit
-								of ${dataPoint.mrr} is gained
-							</p>
-						);
-					})
-				: "An unexpected error occured."}
-			{data.paidUserSeries
-				? data.paidUserSeries.map((dataPoint) => {
-						return (
-							<p key={dataPoint.from}>
-								There are {dataPoint.count} new paid members from{" "}
-								{dataPoint.from} to {dataPoint.to}
-							</p>
-						);
-					})
-				: "An unexpected error occured."}
-			<p>Avg time to first publish: {data.TTFP} days</p>
-			<p>
-				Avg conversion time from free to paid membership:{" "}
-				{data.FTPConversionTime} days
-			</p>
-            <p>There are a total of {data.totalCounts!.users} users</p>
-            <p>There are a total of {data.totalCounts!.websites} published websites</p>
-			{data.tierDistribution
-				? Object.entries(data.tierDistribution).map(([key, value]) => {
-						return (
-							<p key={key}>
-								{key} membership: {value} members
-							</p>
-						);
-					})
-				: "An unexpected error occured."}
-			<button onClick={() => setRange("1w")}>Last week</button>
-			<button onClick={() => setRange("1m")}>Last month</button>
-			<button onClick={() => setRange("3m")}>3 Months</button>
-		</>
+		<main className="p-8">
+            <h1 className="flex flex-col">
+                <p className="text-4xl">Performance Overview</p>
+                <p className="text-2xl">
+                    over the last {
+                        range === "1w"
+                        ? "week"
+                        : range === "1m"
+                        ? "month"
+                        : "3 months"
+                    }
+                </p>
+            </h1>
+            <section className="my-4">
+                <header>
+                    <h2 className="text-3xl">Summary</h2>
+                </header>
+            </section>
+            <section className="my-4">
+                <header>
+                    <h2 className="text-3xl">Stats</h2>
+                </header>
+            </section>
+            <button onClick={() => setRange("1w")}>Week</button>
+            <button onClick={() => setRange("1m")}>Month</button>
+            <button onClick={() => setRange("3m")}>3 months</button>
+        </main>
 	);
 }

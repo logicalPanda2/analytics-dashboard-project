@@ -23,5 +23,6 @@ interface DashboardClientProps {
             premium: number;
         } | undefined,
         totalCounts: Record<string, number> | undefined,
-    }
+    },
+    range: string,
 }

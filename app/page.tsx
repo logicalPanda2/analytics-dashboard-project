@@ -10,6 +10,6 @@ export default async function Dashboard({
     const analytics = await useAnalytics(range);
 
 	return (		
-		<DashboardClient data={analytics}/>
+		<DashboardClient data={analytics} range={range}/>
 	);
 }
