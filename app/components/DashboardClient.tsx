@@ -13,26 +13,47 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 		router.push(`?${newParams.toString()}`);
 	}
 
+    const newUsers = data.userSeries?.reduce((accumulator, u) => {
+        return accumulator + (u.count ?? 0);
+    }, 0);
+    const newPaidUsers = data.paidUserSeries?.reduce((accumulator, u) => {
+        return accumulator + (u.count ?? 0);
+    }, 0);
+    const newWebsites = data.websiteSeries?.reduce((accumulator, w) => {
+        return accumulator + (w.count ?? 0);
+    }, 0);
+    const revenue = data.mrrSeries?.reduce((accumulator, m) => {
+        return accumulator + (m.mrr ?? 0);
+    }, 0);
+    const aggregateRange = range === "1w" 
+        ? "week"
+        : range === "1m"
+            ? "month"
+            : "3 months";
+    const mrrAggregateRange = range === "1w" || range === "1m"
+        ? "month"
+        : "3 months";
+
 	return (
 		<main className="p-8">
             <h1 className="flex flex-col">
                 <p className="text-4xl">Performance Overview</p>
-                <p className="text-2xl">
-                    over the last {
-                        range === "1w"
-                        ? "week"
-                        : range === "1m"
-                        ? "month"
-                        : "3 months"
-                    }
-                </p>
             </h1>
-            <section className="my-4">
+            <section className="my-6">
                 <header>
-                    <h2 className="text-3xl">Summary</h2>
+                    <h2 className="text-3xl mb-4">Summary</h2>
                 </header>
+                <p className="text-xl mb-1">
+                    Over the last {aggregateRange}:
+                </p>
+                <p className="mb-1">There have been {newUsers} new users, with {newPaidUsers} having a paid membership.</p>
+                <p className="mb-4">Alongside that, {newWebsites} new websites have been published.</p>
+                <p className="text-xl mb-1">There are now a total of:</p>
+                <p className="mb-1">{data.totalCounts?.users} users, and</p>
+                <p className="mb-4">{data.totalCounts?.websites} websites published.</p>
+                <p className="text-xl mb-1">${revenue} have been made over the last {mrrAggregateRange}.</p>
             </section>
-            <section className="my-4">
+            <section className="my-6">
                 <header>
                     <h2 className="text-3xl">Stats</h2>
                 </header>

@@ -7,7 +7,12 @@ interface DateRange {
 type MySQLDateString =
 	`${number}-${number}-${number} ${number}:${number}:${number}`;
 
-type GraphSeries = Record<string, MySQLDateString | number>[];
+type GraphSeries = {
+    from: MySQLDateString,
+    to: MySQLDateString,
+    count?: number,
+    mrr?: number,
+}[];
 
 interface DashboardClientProps {
     data: {
