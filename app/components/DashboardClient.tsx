@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import CustomBarChart from "./CustomBarChart";
 
 export default function DashboardClient({ data, range }: DashboardClientProps) {
 	const router = useRouter();
@@ -36,7 +36,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
         : "3 months";
     const userSeries = data.userSeries?.map(u => ({
         date: u.from.slice(u.from.indexOf("-") + 1, u.from.indexOf(" ")),
-        newUsers: u.count
+        count: u.count
     }));
 
 	return (
@@ -66,42 +66,16 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     <p className="mb-1">will publish a website in {data.TTFP} days, and</p>
                     <p className="mb-1">will purchase a paid membership in {data.FTPConversionTime} days.</p>
                 </section>
-                <section className="md:w-1/2">
+                <section className="md:w-1/2 flex flex-col">
                     <header>
                         <h2 className="text-3xl mb-4">Statistics</h2>
                     </header>
-                    <p className="text-xl mb-2">New users</p>
-                    <ResponsiveContainer width="40%" height={200}>
-                        <BarChart data={userSeries}>
-                            <XAxis 
-                                dataKey="date" 
-                                axisLine={{stroke: "#000000"}}
-                                tickLine={false}
-                                tick={{fill: "#000000"}}
-                                padding={{left: 0, right: 0}}
-                            />
-                            <YAxis 
-                                allowDecimals={false} 
-                                axisLine={{stroke: "#000000"}}
-                                tickLine={false}
-                                tick={{fill: "#000000"}}
-                                width={20}
-                            />
-                            <Bar 
-                                dataKey="newUsers" 
-                                radius={[4, 4, 0, 0]} 
-                                fill="#2d82e3"
-                                activeBar={{fill: "#0f5eb8"}}
-                            />
-                            <Tooltip 
-                                cursor={false}
-                                contentStyle={{
-                                    border: "1px solid gray",
-                                    borderRadius: "4px",
-                                }}
-                            />
-                        </BarChart>
-                    </ResponsiveContainer>
+                    <div className="w-full flex flex-row gap-4">
+                        <div className="w-1/2">
+                            <p className="text-xl mb-2">New users</p>
+                            <CustomBarChart data={userSeries} />
+                        </div>
+                    </div>
                 </section>
             </div>
         </main>

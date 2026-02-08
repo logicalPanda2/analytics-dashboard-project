@@ -31,3 +31,10 @@ interface DashboardClientProps {
     },
     range: string,
 }
+
+interface CustomBarChartProps {
+    data: {
+        date: string;
+        count?: number | undefined
+    }[] | undefined,
+}
