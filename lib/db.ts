@@ -53,6 +53,31 @@ export async function fetchCountFromTable(range: DateRange, ...tables: string[])
 	}
 }
 
+export async function fetchTotalCountFromTables(...tables: string[]) {
+	const connection = await createMySQLConnection();
+
+	try {
+		const counts: Record<string, number> = {};
+
+		for (const table of tables) {
+			const [rows] = await connection.query(
+				`SELECT COUNT(*) AS count FROM ??;`,
+				[table],
+			);
+
+			const [{ count }] = rows as { count: number }[];
+
+			counts[table] = count;
+		}
+
+		return Object.entries(counts);
+	} catch(e) {
+        console.error(e);
+    } finally {
+		connection.end();
+	}
+}
+
 export async function fetchTimeToFirstPublish() {
 	const connection = await createMySQLConnection();
 
