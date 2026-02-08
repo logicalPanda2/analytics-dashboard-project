@@ -3,7 +3,10 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-export async function fetchCountFromTable(range: DateRange, ...tables: string[]) {
+export async function fetchCountFromTable(
+	range: DateRange,
+	...tables: string[]
+) {
 	const connection = await createMySQLConnection();
 
 	try {
@@ -71,9 +74,9 @@ export async function fetchTotalCountFromTables(...tables: string[]) {
 		}
 
 		return counts;
-	} catch(e) {
-        console.error(e);
-    } finally {
+	} catch (e) {
+		console.error(e);
+	} finally {
 		connection.end();
 	}
 }
@@ -256,7 +259,7 @@ export async function fetchMRR(range: DateRange) {
 		let unixTo = new Date(unixFrom + timeGap).getTime();
 
 		while (unixFrom + 1 < unixEndRange) {
-            // TEMPORARY FIX: 1 added to avoid accidental calculation error.
+			// TEMPORARY FIX: 1 added to avoid accidental calculation error.
 			let mySqlFrom = getMySQLDateFormatFromJSDate(new Date(unixFrom));
 			let mySqlTo = getMySQLDateFormatFromJSDate(new Date(unixTo));
 
