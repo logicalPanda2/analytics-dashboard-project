@@ -35,36 +35,38 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
         : "3 months";
 
 	return (
-		<main className="p-8">
-            <h1 className="flex flex-col">
-                <p className="text-4xl">Performance Overview</p>
-            </h1>
-            <section className="my-6">
-                <header>
-                    <h2 className="text-3xl mb-4">Summary</h2>
-                </header>
-                <p className="text-xl mb-1">
-                    Over the last {aggregateRange}:
-                </p>
-                <p className="mb-1">There have been {newUsers} new users, with {newPaidUsers} having a paid membership.</p>
-                <p className="mb-4">Alongside that, {newWebsites} new websites have been published.</p>
-                <p className="text-xl mb-1">There are now a total of:</p>
-                <p className="mb-1">{data.totalCounts?.users} users,</p>
-                <p className="mb-1">{data.tierDistribution?.paid! + data.tierDistribution?.premium!} paid users, and</p>
-                <p className="mb-4">{data.totalCounts?.websites} websites published.</p>
-                <p className="text-xl mb-4">${revenue} have been made over the last {mrrAggregateRange}.</p>
-                <p className="text-xl mb-1">A new user, on average:</p>
-                <p className="mb-1">will publish a website in {data.TTFP} days, and</p>
-                <p className="mb-1">will purchase a paid membership in {data.FTPConversionTime} days.</p>
-            </section>
-            <section className="my-6">
-                <header>
-                    <h2 className="text-3xl">Stats</h2>
-                </header>
-            </section>
-            <button onClick={() => setRange("1w")}>Week</button>
-            <button onClick={() => setRange("1m")}>Month</button>
-            <button onClick={() => setRange("3m")}>3 months</button>
+		<main className="p-8 flex flex-col md:relative">
+            <h1 className="text-4xl">Performance Overview</h1>
+            <div className="flex md:flex-row flex-col grow mt-8 gap-6">
+                <section className="md:w-1/2">
+                    <header>
+                        <h2 className="text-3xl mb-4">Summary</h2>
+                    </header>
+                    <p className="text-xl mb-1">
+                        Over the last {aggregateRange}:
+                    </p>
+                    <p className="mb-1">There have been {newUsers} new users, with {newPaidUsers} having a paid membership.</p>
+                    <p className="mb-4">Alongside that, {newWebsites} new websites have been published.</p>
+                    <p className="text-xl mb-1">There are now a total of:</p>
+                    <p className="mb-1">{data.totalCounts?.users} users,</p>
+                    <p className="mb-1">{data.tierDistribution?.paid! + data.tierDistribution?.premium!} paid users, and</p>
+                    <p className="mb-4">{data.totalCounts?.websites} websites published.</p>
+                    <p className="text-xl mb-4">${revenue} have been made over the last {mrrAggregateRange}.</p>
+                    <p className="text-xl mb-1">A new user, on average:</p>
+                    <p className="mb-1">will publish a website in {data.TTFP} days, and</p>
+                    <p className="mb-1">will purchase a paid membership in {data.FTPConversionTime} days.</p>
+                </section>
+                <section className="md:w-1/2">
+                    <header>
+                        <h2 className="text-3xl">Statistics</h2>
+                    </header>
+                </section>
+            </div>
+            <div className="flex flex-row gap-4 mt-8 md:mt-0 md:absolute md:top-9 md:right-9">
+                <button onClick={() => setRange("1w")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">Week</button>
+                <button onClick={() => setRange("1m")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">Month</button>
+                <button onClick={() => setRange("3m")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">3 Months</button>
+            </div>
         </main>
 	);
 }
