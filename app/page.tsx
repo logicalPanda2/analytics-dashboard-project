@@ -1,12 +1,4 @@
-import {
-	fetchCountFromTable,
-	fetchFreeToPaidConversionTime,
-	fetchMRR,
-	fetchPaidMemberCount,
-	fetchTierDistribution,
-	fetchTimeToFirstPublish,
-	parseRange,
-} from "@/lib/db";
+import useAnalytics from "@/hooks/useAnalytics";
 import DashboardClient from "./components/DashboardClient";
 
 export default async function Dashboard({
@@ -15,18 +7,20 @@ export default async function Dashboard({
 	searchParams: Promise<{ range?: string }>;
 }) {
 	const range = (await searchParams).range ?? "1w";
-	const users = await fetchCountFromTable(parseRange(range), "users");
-	const websites = await fetchCountFromTable(parseRange(range), "websites");
-	const mrrSeries = await fetchMRR(parseRange(range === "1w" ? "1m" : range));
-	const paidUsers = await fetchPaidMemberCount(parseRange(range));
-	const TTFP = await fetchTimeToFirstPublish();
-	const FTPConversionTime = await fetchFreeToPaidConversionTime();
-	const tierDistribution = await fetchTierDistribution();
+    const {
+        userSeries,
+        websiteSeries,
+        mrrSeries,
+        paidUserSeries,
+        TTFP,
+        FTPConversionTime,
+        tierDistribution,
+    } = await useAnalytics(range);
 
 	return (
 		<>
-			{users
-				? users.map((snapshot) => {
+			{userSeries
+				? userSeries.map((snapshot) => {
 						return (
 							<p key={snapshot.from}>
 								There are {snapshot.count} new users from{" "}
@@ -35,8 +29,8 @@ export default async function Dashboard({
 						);
 					})
 				: "An unexpected error occured."}
-			{websites
-				? websites.map((snapshot) => {
+			{websiteSeries
+				? websiteSeries.map((snapshot) => {
 						return (
 							<p key={snapshot.from}>
 								There are {snapshot.count} new websites from{" "}
@@ -55,8 +49,8 @@ export default async function Dashboard({
 						);
 					})
 				: "An unexpected error occured."}
-			{paidUsers
-				? paidUsers.map((snapshot) => {
+			{paidUserSeries
+				? paidUserSeries.map((snapshot) => {
 						return (
 							<p key={snapshot.from}>
 								There are {snapshot.count} new paid members from{" "}
