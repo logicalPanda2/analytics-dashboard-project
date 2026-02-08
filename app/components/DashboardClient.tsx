@@ -85,17 +85,23 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     <div className="w-full flex md:flex-row flex-col gap-4 mb-4">
                         <div className="md:w-1/2">
                             <p className="text-xl mb-2">New users</p>
-                            <CustomBarChart data={userSeries} />
+                            {newUsers 
+                                ? <CustomBarChart data={userSeries} />
+                                : "There are no new users."}
                         </div>
                         <div className="md:w-1/2">
                             <p className="text-xl mb-2">New websites</p>
-                            <CustomBarChart data={websiteSeries} />
+                            {newWebsites 
+                                ? <CustomBarChart data={websiteSeries} />
+                                : "There are no new published websites."}
                         </div>
                     </div>
                     <div className="w-full flex md:flex-row flex-col gap-4">
                         <div className="md:w-1/2">
                             <p className="text-xl mb-2">New paid users</p>
-                            <CustomBarChart data={paidUserSeries} />
+                            {newPaidUsers
+                                ? <CustomBarChart data={paidUserSeries} />
+                                : "There are no new paid users."}
                         </div>
                         <div className="md:w-1/2">
                             <p className="text-xl mb-2">MRR over the last {mrrAggregateRange}</p>
