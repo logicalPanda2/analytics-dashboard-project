@@ -15,6 +15,7 @@ export default async function Dashboard({
         TTFP,
         FTPConversionTime,
         tierDistribution,
+        totalCounts
     } = await useAnalytics(range);
 
 	return (
@@ -64,6 +65,8 @@ export default async function Dashboard({
 				Avg conversion time from free to paid membership:{" "}
 				{FTPConversionTime} days
 			</p>
+            <p>There are a total of {totalCounts!.users} users</p>
+            <p>There are a total of {totalCounts!.websites} published websites</p>
 			{tierDistribution
 				? Object.entries(tierDistribution).map(([key, value]) => {
 						return (

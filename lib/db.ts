@@ -70,7 +70,7 @@ export async function fetchTotalCountFromTables(...tables: string[]) {
 			counts[table] = count;
 		}
 
-		return Object.entries(counts);
+		return counts;
 	} catch(e) {
         console.error(e);
     } finally {
