@@ -38,6 +38,10 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
         date: u.from.slice(u.from.indexOf("-") + 1, u.from.indexOf(" ")),
         count: u.count
     }));
+    const websiteSeries = data.websiteSeries?.map(w => ({
+        date: w.from.slice(w.from.indexOf("-") + 1, w.from.indexOf(" ")),
+        count: w.count
+    }));
 
 	return (
 		<main className="p-8 flex flex-col md:relative">
@@ -70,10 +74,14 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     <header>
                         <h2 className="text-3xl mb-4">Statistics</h2>
                     </header>
-                    <div className="w-full flex flex-row gap-4">
-                        <div className="w-1/2">
+                    <div className="w-full flex md:flex-row flex-col gap-4">
+                        <div className="md:w-1/2">
                             <p className="text-xl mb-2">New users</p>
                             <CustomBarChart data={userSeries} />
+                        </div>
+                        <div className="md:w-1/2">
+                            <p className="text-xl mb-2">New websites</p>
+                            <CustomBarChart data={websiteSeries} />
                         </div>
                     </div>
                 </section>
