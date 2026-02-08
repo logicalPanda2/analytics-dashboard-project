@@ -37,6 +37,11 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 	return (
 		<main className="p-8 flex flex-col md:relative">
             <h1 className="text-4xl">Performance Overview</h1>
+            <div className="flex flex-row gap-4 mt-8 md:mt-0 md:absolute md:top-9 md:right-9">
+                <button onClick={() => setRange("1w")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">Week</button>
+                <button onClick={() => setRange("1m")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">Month</button>
+                <button onClick={() => setRange("3m")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">3 Months</button>
+            </div>
             <div className="flex md:flex-row flex-col grow mt-8 gap-6">
                 <section className="md:w-1/2">
                     <header>
@@ -61,11 +66,6 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                         <h2 className="text-3xl">Statistics</h2>
                     </header>
                 </section>
-            </div>
-            <div className="flex flex-row gap-4 mt-8 md:mt-0 md:absolute md:top-9 md:right-9">
-                <button onClick={() => setRange("1w")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">Week</button>
-                <button onClick={() => setRange("1m")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">Month</button>
-                <button onClick={() => setRange("3m")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">3 Months</button>
             </div>
         </main>
 	);
