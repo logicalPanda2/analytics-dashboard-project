@@ -42,6 +42,14 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
         date: w.from.slice(w.from.indexOf("-") + 1, w.from.indexOf(" ")),
         count: w.count
     }));
+    const paidUserSeries = data.paidUserSeries?.map(u => ({
+        date: u.from.slice(u.from.indexOf("-") + 1, u.from.indexOf(" ")),
+        count: u.count
+    }));
+    const mrrSeries = data.mrrSeries?.map(m => ({
+        date: m.from.slice(m.from.indexOf("-") + 1, m.from.indexOf(" ")),
+        count: m.mrr?.toPrecision(4),
+    }));
 
 	return (
 		<main className="p-8 flex flex-col md:relative">
@@ -74,7 +82,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     <header>
                         <h2 className="text-3xl mb-4">Statistics</h2>
                     </header>
-                    <div className="w-full flex md:flex-row flex-col gap-4">
+                    <div className="w-full flex md:flex-row flex-col gap-4 mb-4">
                         <div className="md:w-1/2">
                             <p className="text-xl mb-2">New users</p>
                             <CustomBarChart data={userSeries} />
@@ -82,6 +90,18 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                         <div className="md:w-1/2">
                             <p className="text-xl mb-2">New websites</p>
                             <CustomBarChart data={websiteSeries} />
+                        </div>
+                    </div>
+                    <div className="w-full flex md:flex-row flex-col gap-4">
+                        <div className="md:w-1/2">
+                            <p className="text-xl mb-2">New paid users</p>
+                            <CustomBarChart data={paidUserSeries} />
+                        </div>
+                        <div className="md:w-1/2">
+                            <p className="text-xl mb-2">MRR over the last {mrrAggregateRange}</p>
+                            {mrrAggregateRange === "3 months" 
+                                ? <CustomBarChart data={mrrSeries} />
+                                : <p className="text-3xl my-4">${revenue}</p>}
                         </div>
                     </div>
                 </section>
