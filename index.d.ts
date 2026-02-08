@@ -35,6 +35,6 @@ interface DashboardClientProps {
 interface CustomBarChartProps {
     data: {
         date: string;
-        count?: number | undefined
+        count?: number | string | undefined
     }[] | undefined,
 }
