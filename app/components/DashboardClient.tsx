@@ -55,9 +55,24 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 		<main className="p-8 flex flex-col md:relative">
             <h1 className="text-4xl">Performance Overview</h1>
             <div className="flex flex-row gap-4 mt-8 md:mt-0 md:absolute md:top-9 md:right-9">
-                <button onClick={() => setRange("1w")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">Week</button>
-                <button onClick={() => setRange("1m")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">Month</button>
-                <button onClick={() => setRange("3m")} className="px-3 py-1 border border-solid border-neutral-700 rounded hover:bg-neutral-100 active:bg-neutral-200">3 Months</button>
+                <button 
+                    onClick={() => setRange("1w")} 
+                    className={`px-3 py-1 border border-solid border-neutral-700 rounded ${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 active:bg-blue-700" : "bg-white hover:bg-neutral-100 active:bg-neutral-200"}`}
+                >
+                        Week
+                </button>
+                <button 
+                    onClick={() => setRange("1m")} 
+                    className={`px-3 py-1 border border-solid border-neutral-700 rounded ${range === "1m" ? "bg-blue-600 text-white hover:bg-blue-600/75 active:bg-blue-700" : "bg-white hover:bg-neutral-100 active:bg-neutral-200"}`}
+                >
+                    Month
+                </button>
+                <button 
+                    onClick={() => setRange("3m")} 
+                    className={`px-3 py-1 border border-solid border-neutral-700 rounded ${range === "3m" ? "bg-blue-600 text-white hover:bg-blue-600/75 active:bg-blue-700" : "bg-white hover:bg-neutral-100 active:bg-neutral-200"}`}
+                >
+                    3 Months
+                </button>
             </div>
             <div className="flex md:flex-row flex-col grow mt-8 gap-6">
                 <section className="md:w-1/2">
