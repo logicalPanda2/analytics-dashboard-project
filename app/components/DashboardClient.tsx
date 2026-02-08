@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export default function DashboardClient({ data, range }: DashboardClientProps) {
 	const router = useRouter();
@@ -33,6 +34,10 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
     const mrrAggregateRange = range === "1w" || range === "1m"
         ? "month"
         : "3 months";
+    const userSeries = data.userSeries?.map(u => ({
+        date: u.from.slice(u.from.indexOf("-") + 1, u.from.indexOf(" ")),
+        newUsers: u.count
+    }));
 
 	return (
 		<main className="p-8 flex flex-col md:relative">
@@ -63,8 +68,40 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                 </section>
                 <section className="md:w-1/2">
                     <header>
-                        <h2 className="text-3xl">Statistics</h2>
+                        <h2 className="text-3xl mb-4">Statistics</h2>
                     </header>
+                    <p className="text-xl mb-2">New users</p>
+                    <ResponsiveContainer width="40%" height={200}>
+                        <BarChart data={userSeries}>
+                            <XAxis 
+                                dataKey="date" 
+                                axisLine={{stroke: "#000000"}}
+                                tickLine={false}
+                                tick={{fill: "#000000"}}
+                                padding={{left: 0, right: 0}}
+                            />
+                            <YAxis 
+                                allowDecimals={false} 
+                                axisLine={{stroke: "#000000"}}
+                                tickLine={false}
+                                tick={{fill: "#000000"}}
+                                width={20}
+                            />
+                            <Bar 
+                                dataKey="newUsers" 
+                                radius={[4, 4, 0, 0]} 
+                                fill="#2d82e3"
+                                activeBar={{fill: "#0f5eb8"}}
+                            />
+                            <Tooltip 
+                                cursor={false}
+                                contentStyle={{
+                                    border: "1px solid gray",
+                                    borderRadius: "4px",
+                                }}
+                            />
+                        </BarChart>
+                    </ResponsiveContainer>
                 </section>
             </div>
         </main>
