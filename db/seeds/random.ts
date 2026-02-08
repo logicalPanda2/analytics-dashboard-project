@@ -1,5 +1,11 @@
 import mysql from "mysql2/promise";
 import dotenv from "dotenv";
+import { 
+    convertToMilliseconds,
+    convertToSeconds,
+    getTimeStampNow,
+    getMySQLDateFormatFromJSDate
+} from "@/utils";
 
 dotenv.config();
 
@@ -23,26 +29,6 @@ function getMembershipStartDateFromCreationTimestamp(timestamp: number) {
 		.join("");
 
 	return startTimestamp;
-}
-
-function convertToMilliseconds(seconds: number) {
-	return seconds * 1000;
-}
-
-function convertToSeconds(milliseconds: number) {
-	return milliseconds / 1000;
-}
-
-function getMySQLDateFormatFromJSDate(date: Date) {
-	return date
-		.toISOString()
-		.split("")
-		.map((char) => (char === "Z" || char === "T" ? " " : char))
-		.join("");
-}
-
-function getTimeStampNow() {
-	return convertToSeconds(new Date().getTime());
 }
 
 const connection = await mysql.createConnection({

@@ -1,22 +1,14 @@
 import mysql from "mysql2/promise";
 import dotenv from "dotenv";
+import { getMySQLDateFormatFromJSDate } from "@/utils";
 
 dotenv.config();
 
-interface Range {
-	from: MySQLDateString;
-	to: MySQLDateString;
-	bucket: string;
-}
-
-type MySQLDateString =
-	`${number}-${number}-${number} ${number}:${number}:${number}`;
-
-export async function fetchCountFromTable(range: Range, ...tables: string[]) {
+export async function fetchCountFromTable(range: DateRange, ...tables: string[]) {
 	const connection = await createMySQLConnection();
 
 	try {
-		const snapshots: Record<string, MySQLDateString | number>[] = [];
+		const snapshots: GraphSeries = [];
 
 		for (const table of tables) {
 			const timeGap =
@@ -115,11 +107,11 @@ export async function fetchTimeToFirstPublish() {
 	}
 }
 
-export async function fetchPaidMemberCount(range: Range) {
+export async function fetchPaidMemberCount(range: DateRange) {
 	const connection = await createMySQLConnection();
 
 	try {
-		const snapshots: Record<string, MySQLDateString | number>[] = [];
+		const snapshots: GraphSeries = [];
 		const timeGap =
 			range.bucket === "WEEK"
 				? 7 * 24 * 60 * 60 * 1000
@@ -229,17 +221,18 @@ export async function fetchTierDistribution() {
 	}
 }
 
-export async function fetchMRR(range: Range) {
+export async function fetchMRR(range: DateRange) {
 	const connection = await createMySQLConnection();
 
 	try {
-		const snapshots: Record<string, MySQLDateString | number>[] = [];
+		const snapshots: GraphSeries = [];
 		const timeGap = 30 * 24 * 60 * 60 * 1000;
 		const unixEndRange = new Date(range.to).getTime();
 		let unixFrom = new Date(range.from).getTime();
 		let unixTo = new Date(unixFrom + timeGap).getTime();
 
 		while (unixFrom + 1 < unixEndRange) {
+            // TEMPORARY FIX: 1 added to avoid accidental calculation error.
 			let mySqlFrom = getMySQLDateFormatFromJSDate(new Date(unixFrom));
 			let mySqlTo = getMySQLDateFormatFromJSDate(new Date(unixTo));
 
@@ -291,16 +284,7 @@ export async function createMySQLConnection() {
 	});
 }
 
-function getMySQLDateFormatFromJSDate(date: Date): MySQLDateString {
-	return date
-		.toISOString()
-		.split("")
-		.map((char) => (char === "Z" || char === "T" ? " " : char))
-		.join("")
-		.trim() as MySQLDateString;
-}
-
-export function parseRange(range: string): Range {
+export function parseRange(range: string): DateRange {
 	const oneWeekInSeconds = 7 * 24 * 60 * 60;
 	const oneMonthInSeconds = 30 * 24 * 60 * 60;
 	const threeMonthsInSeconds = oneMonthInSeconds * 3;
