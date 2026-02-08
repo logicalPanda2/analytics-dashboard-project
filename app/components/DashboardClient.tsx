@@ -49,9 +49,13 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                 <p className="mb-1">There have been {newUsers} new users, with {newPaidUsers} having a paid membership.</p>
                 <p className="mb-4">Alongside that, {newWebsites} new websites have been published.</p>
                 <p className="text-xl mb-1">There are now a total of:</p>
-                <p className="mb-1">{data.totalCounts?.users} users, and</p>
+                <p className="mb-1">{data.totalCounts?.users} users,</p>
+                <p className="mb-1">{data.tierDistribution?.paid! + data.tierDistribution?.premium!} paid users, and</p>
                 <p className="mb-4">{data.totalCounts?.websites} websites published.</p>
-                <p className="text-xl mb-1">${revenue} have been made over the last {mrrAggregateRange}.</p>
+                <p className="text-xl mb-4">${revenue} have been made over the last {mrrAggregateRange}.</p>
+                <p className="text-xl mb-1">A new user, on average:</p>
+                <p className="mb-1">will publish a website in {data.TTFP} days, and</p>
+                <p className="mb-1">will purchase a paid membership in {data.FTPConversionTime} days.</p>
             </section>
             <section className="my-6">
                 <header>
