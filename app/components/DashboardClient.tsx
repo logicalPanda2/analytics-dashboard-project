@@ -29,7 +29,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 		return accumulator + (m.mrr ?? 0);
 	}, 0);
 	const mrrAggregateRange =
-		range === "1w" || range === "1m" ? "month" : "3 months";
+		range === "1w" ? "month" : "period";
 	const userSeries = data.userSeries?.map((u) => ({
 		date: u.from.slice(u.from.indexOf("-") + 1, u.from.indexOf(" ")),
 		count: u.count,
