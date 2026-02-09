@@ -52,7 +52,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 	return (
 		<main className="p-8 md:pb-8 pb-16 md:relative">
 			<h1 className="text-4xl font-semibold">Performance Overview</h1>
-			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 md:absolute fixed md:top-9 md:right-9 md:bottom-auto bottom-9 right-9">
+			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 md:absolute fixed md:top-9 md:right-9 md:bottom-auto bottom-9 right-9 px-4 py-2 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] rounded-lg">
 				<Button onClick={() => setRange("1w")} content="Week" styles={`${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
 				<Button onClick={() => setRange("1m")} content="Month" styles={`${range === "1m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
                 <Button onClick={() => setRange("3m")} content="3 Months" styles={`${range === "3m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
@@ -80,6 +80,9 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     </Card>
                 </div>
                 <div className="flex lg:flex-row flex-col gap-6">
+                    <Card value={`\$${revenue?.toFixed(2)}`} label={"USD"}>
+                        <p className="text-xl">Gained in the last period</p>
+                    </Card>
                     <Card value={data.tierDistribution?.paid! + data.tierDistribution?.premium!} label={"Total paid users"}>
                         <p> 
                             <span className={`text-xl ${newPaidUsers ? "text-green-600 font-semibold" : "text-black"}`}>
@@ -87,9 +90,6 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                             </span>
                             <span className="text-xl">{" "}in the last period</span>
                         </p>
-                    </Card>
-                    <Card value={`\$${revenue?.toPrecision(4)}`} label={"USD"}>
-                        <p className="text-xl">Gained in the last period</p>
                     </Card>
                 </div>
             </section>
