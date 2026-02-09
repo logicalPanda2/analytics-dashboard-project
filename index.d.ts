@@ -48,3 +48,9 @@ interface CardProps {
     label: string,
     children: React.ReactNode,
 }
+
+interface ButtonProps {
+    onClick: (any) => any,
+    content: string,
+    styles?: string,
+}

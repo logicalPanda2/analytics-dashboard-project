@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import CustomBarChart from "./CustomBarChart";
 import Card from "./Card";
+import Button from "./Button";
 
 export default function DashboardClient({ data, range }: DashboardClientProps) {
 	const router = useRouter();
@@ -52,24 +53,9 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 		<main className="p-8 md:relative">
 			<h1 className="text-4xl">Performance Overview</h1>
 			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 md:absolute fixed md:top-9 md:right-9 md:bottom-auto bottom-9 right-9">
-				<button
-					onClick={() => setRange("1w")}
-					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"} transition`}
-				>
-					Week
-				</button>
-				<button
-					onClick={() => setRange("1m")}
-					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "1m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"} transition`}
-				>
-					Month
-				</button>
-				<button
-					onClick={() => setRange("3m")}
-					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "3m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"} transition`}
-				>
-					3 Months
-				</button>
+				<Button onClick={() => setRange("1w")} content="Week" styles={`${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
+				<Button onClick={() => setRange("1m")} content="Month" styles={`${range === "1m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
+                <Button onClick={() => setRange("3m")} content="3 Months" styles={`${range === "3m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
 			</div>
             <section className="my-10">
                 <header>
