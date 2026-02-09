@@ -50,7 +50,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 	return (
 		<main className="p-8 md:relative">
 			<h1 className="text-4xl">Performance Overview</h1>
-			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 absolute md:top-9 md:right-9 md:bottom-auto bottom-9 right-9">
+			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 md:absolute fixed md:top-9 md:right-9 md:bottom-auto bottom-9 right-9">
 				<button
 					onClick={() => setRange("1w")}
 					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-200"} transition`}
@@ -82,7 +82,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                             <span className={`text-2xl ${newUsers ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newUsers ? `+${newUsers}` : "No new users"}
                             </span>
-                            <span className="text-2xl">{" "}this {aggregateRange}</span>
+                            <span className="text-2xl">{" "}since last {aggregateRange}</span>
                         </p>
                     </div>
                     <div className="p-4 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg">
@@ -92,7 +92,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                             <span className={`text-2xl ${newWebsites ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newWebsites ? `+${newWebsites}` : "No new websites"}
                             </span>
-                            <span className="text-2xl">{" "}this {aggregateRange}</span>
+                            <span className="text-2xl">{" "}since last {aggregateRange}</span>
                         </p>
                     </div>
                     <div className="p-4 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg">
@@ -102,7 +102,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                             <span className={`text-2xl ${newPaidUsers ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newPaidUsers ? `+${newPaidUsers}` : "No new paid users"}
                             </span>
-                            <span className="text-2xl">{" "}this {aggregateRange}</span>
+                            <span className="text-2xl">{" "}since last {aggregateRange}</span>
                         </p>
                     </div>
                 </div>
