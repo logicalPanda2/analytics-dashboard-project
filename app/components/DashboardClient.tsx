@@ -50,7 +50,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 	}));
 
 	return (
-		<main className="p-8 md:relative">
+		<main className="p-8 md:pb-8 pb-16 md:relative">
 			<h1 className="text-4xl">Performance Overview</h1>
 			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 md:absolute fixed md:top-9 md:right-9 md:bottom-auto bottom-9 right-9">
 				<Button onClick={() => setRange("1w")} content="Week" styles={`${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
@@ -61,7 +61,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                 <header>
                     <h2 className="text-3xl mb-6">Summary</h2>
                 </header>
-                <div className="flex lg:flex-row flex-col gap-6 mb-6">
+                <div className="flex lg:flex-row flex-col gap-6 mb-8">
                     <Card value={data.totalCounts?.users ?? 0} label={"Total users"}>
                         <p> 
                             <span className={`text-2xl ${newUsers ? "text-green-600 font-semibold" : "text-black"}`}>
