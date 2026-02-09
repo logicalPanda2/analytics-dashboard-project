@@ -81,7 +81,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                             <span className={`text-2xl ${newUsers ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newUsers ? `+${newUsers}` : "No new users"}
                             </span>
-                            <span className="text-2xl">{" "}since last {aggregateRange}</span>
+                            <span className="text-2xl">{" "}in the last {aggregateRange}</span>
                         </p>
                     </Card>
                     <Card value={data.totalCounts?.websites ?? 0} label={"Total websites"}>
@@ -89,7 +89,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                             <span className={`text-2xl ${newWebsites ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newWebsites ? `+${newWebsites}` : "No new websites"}
                             </span>
-                            <span className="text-2xl">{" "}since last {aggregateRange}</span>
+                            <span className="text-2xl">{" "}in the last {aggregateRange}</span>
                         </p>
                     </Card>
                 </div>
@@ -99,7 +99,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                             <span className={`text-2xl ${newPaidUsers ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newPaidUsers ? `+${newPaidUsers}` : "No new paid users"}
                             </span>
-                            <span className="text-2xl">{" "}since last {aggregateRange}</span>
+                            <span className="text-2xl">{" "}in the last {aggregateRange}</span>
                         </p>
                     </Card>
                     <Card value={`\$${revenue?.toPrecision(4)}`} label={"USD"}>
