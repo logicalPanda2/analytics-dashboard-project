@@ -54,19 +54,19 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 md:absolute fixed md:top-9 md:right-9 md:bottom-auto bottom-9 right-9">
 				<button
 					onClick={() => setRange("1w")}
-					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-200"} transition`}
+					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"} transition`}
 				>
 					Week
 				</button>
 				<button
 					onClick={() => setRange("1m")}
-					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "1m" ? "bg-blue-600 text-white hover:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-200"} transition`}
+					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "1m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"} transition`}
 				>
 					Month
 				</button>
 				<button
 					onClick={() => setRange("3m")}
-					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "3m" ? "bg-blue-600 text-white hover:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-200"} transition`}
+					className={`px-3 py-1 [box-shadow:0_1px_2px_0_gray] rounded ${range === "3m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"} transition`}
 				>
 					3 Months
 				</button>
