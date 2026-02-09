@@ -9,7 +9,7 @@ import {
 	parseRange,
 } from "@/lib/db";
 
-export default async function useAnalytics(range: string) {
+export default async function getAnalytics(range: string) {
 	const parsedRange = parseRange(range);
 	const mrrRange = range === "1w" ? parseRange("1m") : parsedRange;
 
