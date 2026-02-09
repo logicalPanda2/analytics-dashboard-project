@@ -25,7 +25,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 	}, 0);
 	const revenue = data.mrrSeries?.reduce((accumulator, m) => {
 		return accumulator + (m.mrr ?? 0);
-	}, 0);
+	}, 0).toPrecision(4);
 	const aggregateRange =
 		range === "1w" ? "week" : range === "1m" ? "month" : "3 months";
 	const mrrAggregateRange =
