@@ -62,33 +62,33 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     <h2 className="text-3xl mb-6">Summary</h2>
                 </header>
                 <div className="flex lg:flex-row flex-col gap-6 mb-8">
-                    <Card value={data.totalCounts?.users ?? 0} label={"Total users"}>
+                    <Card value={data.totalCounts?.users ?? 0} label={"Total users"} styles={newUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
                         <p> 
                             <span className={`text-xl ${newUsers ? "text-green-600 font-semibold" : "text-black"}`}>
-                                {newUsers ? `+${newUsers}` : "No new users"}
+                                {newUsers ? `+${newUsers}` : "No change"}
                             </span>
-                            <span className="text-xl">{" "}in the last period</span>
+                            <span className="text-xl">{" "}this period</span>
                         </p>
                     </Card>
-                    <Card value={data.totalCounts?.websites ?? 0} label={"Total websites"}>
+                    <Card value={data.totalCounts?.websites ?? 0} label={"Total websites"} styles={newWebsites ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
                         <p> 
                             <span className={`text-xl ${newWebsites ? "text-green-600 font-semibold" : "text-black"}`}>
-                                {newWebsites ? `+${newWebsites}` : "No new websites"}
+                                {newWebsites ? `+${newWebsites}` : "No activity"}
                             </span>
-                            <span className="text-xl">{" "}in the last period</span>
+                            <span className="text-xl">{" "}this period</span>
                         </p>
                     </Card>
                 </div>
                 <div className="flex lg:flex-row flex-col gap-6">
-                    <Card value={`\$${revenue?.toFixed(2)}`} label={"USD"}>
-                        <p className="text-xl">Gained in the last period</p>
+                    <Card value={`\$${revenue?.toFixed(2)}`} label={"USD"} styles={revenue ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
+                        <p className="text-xl">{revenue ? "Gained this period" : "No revenue this period"}</p>
                     </Card>
-                    <Card value={data.tierDistribution?.paid! + data.tierDistribution?.premium!} label={"Total paid users"}>
+                    <Card value={data.tierDistribution?.paid! + data.tierDistribution?.premium!} label={"Total paid users"} styles={newPaidUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
                         <p> 
                             <span className={`text-xl ${newPaidUsers ? "text-green-600 font-semibold" : "text-black"}`}>
-                                {newPaidUsers ? `+${newPaidUsers}` : "No new paid users"}
+                                {newPaidUsers ? `+${newPaidUsers}` : "No upgrades"}
                             </span>
-                            <span className="text-xl">{" "}in the last period</span>
+                            <span className="text-xl">{" "}this period</span>
                         </p>
                     </Card>
                 </div>
