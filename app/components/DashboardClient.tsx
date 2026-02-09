@@ -28,8 +28,6 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 	const revenue = data.mrrSeries?.reduce((accumulator, m) => {
 		return accumulator + (m.mrr ?? 0);
 	}, 0);
-	const aggregateRange =
-		range === "1w" ? "week" : range === "1m" ? "month" : "3 months";
 	const mrrAggregateRange =
 		range === "1w" || range === "1m" ? "month" : "3 months";
 	const userSeries = data.userSeries?.map((u) => ({
@@ -81,7 +79,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                 </div>
                 <div className="flex lg:flex-row flex-col gap-6">
                     <Card value={`\$${revenue?.toFixed(2)}`} label={"USD"} styles={revenue ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
-                        <p className="text-xl">{revenue ? "Gained this period" : "No revenue this period"}</p>
+                        <p className="text-xl">{revenue ? `Gained this ${mrrAggregateRange}` : `No revenue this ${mrrAggregateRange}`}</p>
                     </Card>
                     <Card value={data.tierDistribution?.paid! + data.tierDistribution?.premium!} label={"Total paid users"} styles={newPaidUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
                         <p> 
