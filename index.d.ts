@@ -42,3 +42,9 @@ interface CustomBarChartProps {
 		  }[]
 		| undefined;
 }
+
+interface CardProps {
+    value: number | string,
+    label: string,
+    children: React.ReactNode,
+}
