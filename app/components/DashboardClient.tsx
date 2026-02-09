@@ -72,34 +72,37 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 			</div>
             <section className="my-10">
                 <header>
-                    <h2 className="text-3xl mb-4">Summary</h2>
+                    <h2 className="text-3xl mb-6">Summary</h2>
                 </header>
-                <div className="flex md:flex-row flex-col gap-6">
-                    <div className="p-4 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] max-w-2xs rounded-lg">
-                        <p className="text-3xl mb-4">{data.totalCounts?.users} total users</p>
+                <div className="flex lg:flex-row flex-col gap-6">
+                    <div className="p-4 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg">
+                        <p className="text-3xl mb-1">{data.totalCounts?.users}</p>
+                        <p className="text-2xl mb-4 text-neutral-700">Total users</p>
                         <p> 
                             <span className={`text-2xl ${newUsers ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newUsers ? `+${newUsers}` : "No new users"}
                             </span>
-                            <span className="text-2xl">{" "}since the last {aggregateRange}</span>
+                            <span className="text-2xl">{" "}this {aggregateRange}</span>
                         </p>
                     </div>
-                    <div className="p-4 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] max-w-2xs rounded-lg">
-                        <p className="text-3xl mb-4">{data.totalCounts?.websites} total websites</p>
+                    <div className="p-4 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg">
+                        <p className="text-3xl mb-1">{data.totalCounts?.websites}</p>
+                        <p className="text-2xl mb-4 text-neutral-700">Total websites</p>
                         <p> 
                             <span className={`text-2xl ${newWebsites ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newWebsites ? `+${newWebsites}` : "No new websites"}
                             </span>
-                            <span className="text-2xl">{" "}since the last {aggregateRange}</span>
+                            <span className="text-2xl">{" "}this {aggregateRange}</span>
                         </p>
                     </div>
-                    <div className="p-4 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] max-w-2xs rounded-lg">
-                        <p className="text-3xl mb-4">{data.tierDistribution?.paid! + data.tierDistribution?.premium!} total paid users</p>
+                    <div className="p-4 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg">
+                        <p className="text-3xl mb-1">{data.tierDistribution?.paid! + data.tierDistribution?.premium!}</p>
+                        <p className="text-2xl mb-4 text-neutral-700">Total paid users</p>
                         <p> 
                             <span className={`text-2xl ${newPaidUsers ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newPaidUsers ? `+${newPaidUsers}` : "No new paid users"}
                             </span>
-                            <span className="text-2xl">{" "}since the last {aggregateRange}</span>
+                            <span className="text-2xl">{" "}this {aggregateRange}</span>
                         </p>
                     </div>
                 </div>
