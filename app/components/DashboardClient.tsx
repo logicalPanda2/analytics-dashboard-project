@@ -60,7 +60,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     <h2 className="text-3xl mb-6">Summary</h2>
                 </header>
                 <div className="flex lg:flex-row flex-col gap-6 mb-8">
-                    <Card value={data.totalCounts?.users ?? 0} label={"Total users"} styles={newUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
+                    <Card value={data.totalCounts?.users ?? 0} label={"Total users"} styles={`transition ${newUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}`}>
                         <p> 
                             <span className={`text-xl ${newUsers ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newUsers ? `+${newUsers}` : "No change"}
@@ -68,7 +68,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                             <span className="text-xl">{" "}this period</span>
                         </p>
                     </Card>
-                    <Card value={data.totalCounts?.websites ?? 0} label={"Total websites"} styles={newWebsites ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
+                    <Card value={data.totalCounts?.websites ?? 0} label={"Total websites"} styles={`transition ${newWebsites ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}`}>
                         <p> 
                             <span className={`text-xl ${newWebsites ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newWebsites ? `+${newWebsites}` : "No activity"}
@@ -78,10 +78,10 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     </Card>
                 </div>
                 <div className="flex lg:flex-row flex-col gap-6">
-                    <Card value={`\$${revenue?.toFixed(2)}`} label={"USD"} styles={revenue ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
+                    <Card value={`\$${revenue?.toFixed(2)}`} label={"USD"} styles={`transition ${revenue ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}`}>
                         <p className="text-xl">{revenue ? `Gained this ${mrrAggregateRange}` : `No revenue this ${mrrAggregateRange}`}</p>
                     </Card>
-                    <Card value={data.tierDistribution?.paid! + data.tierDistribution?.premium!} label={"Total paid users"} styles={newPaidUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}>
+                    <Card value={data.tierDistribution?.paid! + data.tierDistribution?.premium!} label={"Total paid users"} styles={`transition ${newPaidUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}`}>
                         <p> 
                             <span className={`text-xl ${newPaidUsers ? "text-green-600 font-semibold" : "text-black"}`}>
                                 {newPaidUsers ? `+${newPaidUsers}` : "No upgrades"}
