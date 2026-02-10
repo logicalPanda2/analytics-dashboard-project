@@ -96,17 +96,17 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                 <header>
                     <h2 className="text-3xl mb-6">Statistics</h2>
                 </header>
-                <ChartContainer title="New user registrations">
+                <ChartContainer title="New user registrations" styles={`transition ${newUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}`}>
                     {newUsers 
                     ? <CustomBarChart data={userSeries} />
                     : <p className="text-xl mb-4 self-start ml-6">Nothing to display right now  — check back in soon</p>}
                 </ChartContainer>
-                <ChartContainer title="New published websites">
+                <ChartContainer title="New published websites" styles={`transition ${newWebsites ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}`}>
                     {newWebsites 
                     ? <CustomBarChart data={websiteSeries} />
                     : <p className="text-xl mb-4 self-start ml-6">Nothing to display right now  — check back in soon</p>}
                 </ChartContainer>
-                <ChartContainer title={`MRR this ${mrrAggregateRange}`}>
+                <ChartContainer title={`MRR this ${mrrAggregateRange}`} styles={`transition ${revenue ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}`}>
                     {range === "3m"
                     ? revenue 
                         ? <CustomBarChart data={mrrSeries} />
@@ -116,7 +116,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                         <p className="text-xl text-neutral-700 self-start ml-6 mb-4">Select the range as 3 months to view history</p>
                     </>}
                 </ChartContainer>
-                <ChartContainer title="New paid membership upgrades">
+                <ChartContainer title="New paid membership upgrades" styles={`transition ${newPaidUsers ? "[box-shadow:0_2px_3px_0_gray]" : "[box-shadow:0_1px_1px_0_gray]"}`}>
                     {newPaidUsers 
                     ? <CustomBarChart data={paidUserSeries} />
                     : <p className="text-xl mb-4 self-start ml-6">Nothing to display right now  — check back in soon</p>}

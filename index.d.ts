@@ -59,4 +59,5 @@ interface ButtonProps {
 interface ChartContainerProps {
     title: string,
     children: React.ReactNode,
+    styles?: string,
 }
