@@ -1,6 +1,7 @@
 import {
 	Bar,
 	BarChart,
+	CartesianGrid,
 	ResponsiveContainer,
 	Tooltip,
 	XAxis,
@@ -9,8 +10,9 @@ import {
 
 export default function CustomBarChart({ data }: CustomBarChartProps) {
 	return (
-		<ResponsiveContainer width="90%" height={200}>
+		<ResponsiveContainer width="90%" height={300}>
 			<BarChart data={data}>
+                <CartesianGrid />
 				<XAxis
 					dataKey="date"
 					axisLine={{ stroke: "#000000" }}

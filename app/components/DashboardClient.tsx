@@ -95,6 +95,35 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                 <header>
                     <h2 className="text-3xl mb-6">Statistics</h2>
                 </header>
+                <div className="flex flex-col items-center bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg pb-2 min-h-24 mb-8">
+                    <p className="text-2xl my-4 self-start ml-6">New user registration this period</p>
+                    {newUsers 
+                    ? <CustomBarChart data={userSeries} />
+                    : <p className="text-xl mb-4">Nothing to display right now  — check back in soon</p>}
+                </div>
+                <div className="flex flex-col items-center bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg pb-2 min-h-24 mb-8">
+                    <p className="text-2xl my-4 self-start ml-6">Published websites this period</p>
+                    {newWebsites 
+                    ? <CustomBarChart data={websiteSeries} />
+                    : <p className="text-xl mb-4">Nothing to display right now  — check back in soon</p>}
+                </div>
+                <div className="flex flex-col items-center bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg pb-2 min-h-24 mb-8">
+                    <p className="text-2xl my-4 self-start ml-6">MRR this {mrrAggregateRange}</p>
+                    {range === "3m"
+                    ? revenue 
+                        ? <CustomBarChart data={mrrSeries} />
+                        : <p className="text-xl mb-4">Nothing to display right now  — check back in soon</p>
+                    : <>
+                        <p className="text-3xl mb-2 self-start ml-6">${revenue}</p>
+                        <p className="text-xl text-neutral-700 self-start ml-6 mb-4">Select the range as 3 months to view history</p>
+                    </>}
+                </div>
+                <div className="flex flex-col items-center bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4/5 rounded-lg pb-2 min-h-24 mb-8">
+                    <p className="text-2xl my-4 self-start ml-6">Membership upgrades this period</p>
+                    {newPaidUsers 
+                    ? <CustomBarChart data={paidUserSeries} />
+                    : <p className="text-xl mb-4">Nothing to display right now  — check back in soon</p>}
+                </div>
             </section>
 		</main>
 	);
