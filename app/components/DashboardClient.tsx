@@ -96,13 +96,13 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     <h2 className="text-3xl mb-6">Statistics</h2>
                 </header>
                 <div className="flex flex-col items-center bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4xl rounded-lg pb-2 min-h-24 mb-8">
-                    <p className="text-2xl my-4 self-start ml-6">New user registration this period</p>
+                    <p className="text-2xl my-4 self-start ml-6">New user registrations</p>
                     {newUsers 
                     ? <CustomBarChart data={userSeries} />
                     : <p className="text-xl mb-4">Nothing to display right now  — check back in soon</p>}
                 </div>
                 <div className="flex flex-col items-center bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4xl rounded-lg pb-2 min-h-24 mb-8">
-                    <p className="text-2xl my-4 self-start ml-6">Published websites this period</p>
+                    <p className="text-2xl my-4 self-start ml-6">New published websites</p>
                     {newWebsites 
                     ? <CustomBarChart data={websiteSeries} />
                     : <p className="text-xl mb-4">Nothing to display right now  — check back in soon</p>}
@@ -119,7 +119,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                     </>}
                 </div>
                 <div className="flex flex-col items-center bg-neutral-50 [box-shadow:0_2px_3px_0_gray] min-w-2xs max-w-4xl rounded-lg pb-2 min-h-24 mb-8">
-                    <p className="text-2xl my-4 self-start ml-6">Membership upgrades this period</p>
+                    <p className="text-2xl my-4 self-start ml-6">New paid membership upgrades</p>
                     {newPaidUsers 
                     ? <CustomBarChart data={paidUserSeries} />
                     : <p className="text-xl mb-4">Nothing to display right now  — check back in soon</p>}
