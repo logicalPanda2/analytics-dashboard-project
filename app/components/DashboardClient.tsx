@@ -13,7 +13,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 		const newParams = new URLSearchParams(params);
 		newParams.set("range", range);
 
-		router.push(`?${newParams.toString()}`);
+		router.push(`?${newParams.toString()}`, {scroll: false});
 	}
 
 	const newUsers = data.userSeries?.reduce((accumulator, u) => {
@@ -50,7 +50,7 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
 	return (
 		<main className="p-8 md:pb-8 pb-16 md:relative">
 			<h1 className="text-4xl font-semibold">Performance Overview</h1>
-			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 md:absolute fixed md:top-9 md:right-9 md:bottom-auto bottom-9 right-9 px-4 py-2 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] rounded-lg">
+			<div className="flex flex-row justify-center gap-4 mt-8 md:mt-0 fixed md:top-9 md:right-9 md:bottom-auto bottom-9 right-9 px-4 py-2 bg-neutral-50 [box-shadow:0_2px_3px_0_gray] rounded-lg">
 				<Button onClick={() => setRange("1w")} content="Week" styles={`${range === "1w" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
 				<Button onClick={() => setRange("1m")} content="Month" styles={`${range === "1m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
                 <Button onClick={() => setRange("3m")} content="3 Months" styles={`${range === "3m" ? "bg-blue-600 text-white hover:bg-blue-600/75 focus-visible:outline-0 focus-visible:bg-blue-600/75 active:bg-blue-700" : "bg-neutral-50 hover:bg-neutral-100 focus-visible:outline-0 focus-visible:bg-neutral-200 active:bg-neutral-200"}`} />
@@ -90,6 +90,11 @@ export default function DashboardClient({ data, range }: DashboardClientProps) {
                         </p>
                     </Card>
                 </div>
+            </section>
+            <section className="my-10">
+                <header>
+                    <h2 className="text-3xl mb-6">Statistics</h2>
+                </header>
             </section>
 		</main>
 	);
