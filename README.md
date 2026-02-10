@@ -3,10 +3,10 @@
 <img src="./public/chart.png" alt="Summary page" width="950" height="375">
 
 ## Table of Contents
-1. [Installation]()
-2. [Usage]()
-3. [Tech Stack]()
-4. [License]()
+1. [Installation](#installation)
+2. [Usage](#usage)
+3. [Tech Stack](#tech-stack)
+4. [License](#license)
 
 ## Installation
 Clone this repository with the following command:
