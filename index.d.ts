@@ -55,3 +55,8 @@ interface ButtonProps {
     content: string,
     styles?: string,
 }
+
+interface ChartContainerProps {
+    title: string,
+    children: React.ReactNode,
+}
